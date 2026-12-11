@@ -955,11 +955,11 @@
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Master Sensory Coordinator (10 &rarr; 10 &rarr; 5)</div>
-            <span class="badge" id="masterModeBadge">Attention Gate</span>
+            <div class="card-title">Master Brain &amp; Mood Coordinator (14 &rarr; 12 &rarr; 7)</div>
+            <span class="badge" id="masterModeBadge">Attention &amp; Mood</span>
           </div>
           <canvas class="net-canvas tall" id="masterNetCanvas"></canvas>
-          <div class="reason-box" id="masterDirective" style="margin-top:8px; margin-bottom:8px;">Balancing attention across Sight, Hearing, and Touch.</div>
+          <div class="reason-box" id="masterDirective" style="margin-top:8px; margin-bottom:8px;">Balancing attention across Sight, Hearing, Touch, Speech, and Mood.</div>
           <div class="net-stats" id="masterStats"></div>
         </div>
 
@@ -1020,7 +1020,7 @@
       <div class="tab-body" id="tab-habits">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Deep Reasoning &amp; Learning Net (14 &rarr; 14 &rarr; 10 &rarr; 8)</div>
+            <div class="card-title">Deep Decision &amp; Learning Brain (16 &rarr; 14 &rarr; 10 &rarr; 8)</div>
             <span class="badge" id="reasonModeBadge">4-Layer Brain</span>
           </div>
           <canvas class="net-canvas deep" id="reasoningNetCanvas"></canvas>
@@ -1371,31 +1371,31 @@
     )
   };
 
-  // Master Sensory Coordinator (10 -> 10 -> 5)
+  // Master Brain & Mood Coordinator (14 -> 12 -> 7)
   const masterNet = new DeepNeuralNet(
-    'Master Sensory Coordinator',
+    'Master Brain & Mood Coordinator',
     '#f472b6',
     [
-      ['Sight Foc', 'VisRec', 'Hear Lis', 'VoiceRec', 'Hear Grv', 'Touch Cmf', 'Touch Grd', 'Morale', 'Trust', 'Fear'],
-      ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'],
-      ['Sight Gain', 'Hear Gain', 'Touch Gain', 'Arousal', 'Surprise']
+      ['Sight Foc', 'VisRec', 'Hear Lis', 'Hear Grv', 'Speech Cue', 'Lang Tone', 'Touch Cmf', 'Touch Grd', 'Touch Ply', 'LLM Attn', 'CrossSup', 'Morale', 'Trust', 'Fear'],
+      ['VisGate', 'AudGate', 'TacGate', 'SpeechGate', 'ValenceNet', 'ArousalNet', 'ThreatFilter', 'BondFilter', 'PlayDrive', 'RestDrive', 'Novelty', 'Harmony'],
+      ['Sight Gain', 'Hear Gain', 'Touch Gain', 'Speech Gain', 'Mood Valence', 'Arousal', 'Surprise']
     ],
     savedData?.master
   );
 
-  // 4-Layer Deep Reasoning & Learning Network (14 -> 14 -> 10 -> 8)
+  // 4-Layer Deep Decision & Learning Brain (16 -> 14 -> 10 -> 8)
   const reasoningNet = new DeepNeuralNet(
     'Deep Reasoning & Learning Net',
     '#c084fc',
     [
-      ['S-Focus', 'S-Alert', 'VisRec', 'H-Groove', 'H-Startle', 'VoiceRec', 'T-Comfort', 'T-Guard', 'T-Balance', 'Morale', 'Trust', 'Fear', 'Surprise', 'Bonding'],
+      ['M-Sight', 'S-Alert', 'VisRec', 'M-Hear', 'H-Groove', 'H-Startle', 'M-Speech', 'LangTone', 'M-Touch', 'T-Guard', 'T-Balance', 'MoodValence', 'MasterArousal', 'Morale', 'Trust', 'Fear'],
       ['Novelty', 'Safety', 'Threat', 'Social', 'VisualID', 'VoiceID', 'Confidence', 'Caution', 'Musical', 'Balance', 'Pattern', 'Salience', 'TrustGate', 'Arousal'],
       ['ExploreLogic', 'ComfortSeek', 'GuardReflex', 'BondReason', 'MoraleDrive', 'HabitBias', 'MusicDance', 'Recognize', 'MemoryCue', 'FearDampen'],
       ['Explore', 'Seek Comfort', 'Converse', 'Savor', 'Calm Down', 'Guard', 'Play', 'Reflect']
     ],
     savedData?.reasoning
   );
-  if (!savedData?.reasoning) {
+  if (!savedData?.reasoning || savedData.reasoning.shapeKey !== reasoningNet.sizes.join('-')) {
     const outBias = reasoningNet.biases[reasoningNet.numLayers - 2];
     outBias[0] += 0.45;
     outBias[2] += 0.20;
@@ -1727,9 +1727,10 @@
       motionLive: false,
       orientLive: false,
       lastSpoken: '',
-      sight: { bright: 0.38, motion: 0.1, warmth: 0.52, edge: 0.18, center: 0.38, green: 0.34, color: 0.25, vertical: 0.5, faceScore: 0.2, visRec: 0.2, focusX: 0.5, focusY: 0.5, qTL: 0.38, qTR: 0.38, qBL: 0.38, qBR: 0.38, redRatio: 0.34, blueRatio: 0.33, horizEdge: 0.12, vertEdge: 0.12, textureVar: 0.15, centerContrast: 0.12, hueHist: [0.25, 0.25, 0.25, 0.25], faceDetected: false, faceBox: null, motionX: 0.5, motionY: 0.5, motionBox: null },
-      hearing: { vol: 0.05, bass: 0.05, mid: 0.05, treble: 0.05, tonality: 0.2, spike: 0.0, rhythm: 0.05, voiceScore: 0.05, voiceRec: 0.1, beatPhase: 0, pitchHz: 0, pitchNorm: 0, pitchLabel: 'Quiet', centroid: 0.25, flux: 0, zcr: 0.1 },
-      touch: { pressure: 0, stroke: 0, impact: 0, tiltX: 0, tiltY: 0, prevTiltX: 0, prevTiltY: 0, tiltSpeed: 0, shakeG: 0, moveG: 0, beta: 0, gamma: 0 }
+      sight: { bright: 0.38, motion: 0.1, warmth: 0.52, edge: 0.18, center: 0.38, green: 0.34, color: 0.25, vertical: 0.5, faceScore: 0.2, visRec: 0.2, visualNovelty: 0, focusX: 0.5, focusY: 0.5, qTL: 0.38, qTR: 0.38, qBL: 0.38, qBR: 0.38, redRatio: 0.34, blueRatio: 0.33, horizEdge: 0.12, vertEdge: 0.12, textureVar: 0.15, centerContrast: 0.12, hueHist: [0.25, 0.25, 0.25, 0.25], faceDetected: false, faceBox: null, motionX: 0.5, motionY: 0.5, motionBox: null },
+      hearing: { vol: 0.05, bass: 0.05, mid: 0.05, treble: 0.05, tonality: 0.2, flatness: 0.2, spike: 0.0, rhythm: 0.05, voiceScore: 0.05, voiceRec: 0.1, beatPhase: 0, pitchHz: 0, pitchNorm: 0, pitchLabel: 'Quiet', centroid: 0.25, flux: 0, zcr: 0.1 },
+      touch: { pressure: 0, stroke: 0, cradleCalm: 0, impact: 0, tiltX: 0, tiltY: 0, prevTiltX: 0, prevTiltY: 0, tiltSpeed: 0, shakeG: 0, moveG: 0, beta: 0, gamma: 0 },
+      speech: { liveText: '', valence: 0.55, arousal: 0.25, socialDrive: 0.12, lastAt: -99, wordRate: 0 }
     },
     crossSupport: {
       sightToHearing: 0,
@@ -1737,7 +1738,9 @@
       sightToTouch: 0,
       touchToSight: 0
     },
-    masterGains: [1, 1, 1],
+    masterGains: [1, 1, 1, 1],
+    masterMoodValence: 0.65,
+    masterDecisionDrive: 0.5,
     masterArousal: 0.45,
     surpriseLevel: 0.10,
     intent: 'Explore',
@@ -1801,6 +1804,8 @@
     return 0;
   }
   let prevFrame = null;
+  let bgVisualVec = null;
+  const bassHist = [];
   let musicLoopTimer = null;
   let continuousVoiceRec = null;
 
@@ -1924,19 +1929,25 @@
     const a = state.affect;
     const n = state.needs;
     const sg = state.sensors.sight;
-    if (a.fear > 0.55) return 'Startled';
-    if (a.fear > 0.36) return 'Anxious';
+    const sp = state.sensors.speech;
+    const mv = state.masterMoodValence ?? 0.6;
+    const ma = state.masterArousal ?? 0.45;
+    const spRecent = (state.ageSeconds - (sp ? sp.lastAt : -99)) < 12;
+
+    if (a.fear > 0.55 || (mv < 0.25 && ma > 0.68 && a.fear > 0.34)) return 'Startled';
+    if (a.fear > 0.35 || (mv < 0.34 && a.morale < 0.45)) return 'Anxious';
     if (n.energy < 0.28) return 'Hungry';
     if (n.rest < 0.28) return 'Tired';
     if (n.affection < 0.28) return 'Lonely';
-    if (sg.motion > 0.32 || sg.faceDetected) return 'Alert';
-    if (state.intent === 'Reflect' && state.memories.length >= 3) return state.affect.trust > 0.65 ? 'Nostalgic' : 'Reflective';
-    if (state.ageSeconds - state.lastConvoTime < 10 && a.happiness > 0.68) return 'Inspired';
-    if (a.relationship > 0.62 && (state.sensors.touch.stroke > 0.22 || n.affection > 0.80)) return 'Affectionate';
-    if (a.happiness > 0.78 && n.fun > 0.65) return state.intent === 'Play' ? 'Playful' : 'Joyful';
-    if (n.rest > 0.75 && a.fear < 0.16 && state.masterArousal < 0.45) return 'Serene';
-    if (state.intent === 'Explore') return 'Curious';
-    return 'Content';
+    if (sg.motion > 0.34 || sg.faceDetected || (sg.visualNovelty || 0) > 0.52) return 'Alert';
+    if (state.intent === 'Reflect' && state.memories.length >= 3) return (a.trust > 0.65 && mv > 0.52) ? 'Nostalgic' : 'Reflective';
+    if (spRecent && sp.valence > 0.68 && (a.relationship > 0.45 || a.trust > 0.55)) return 'Affectionate';
+    if ((state.ageSeconds - state.lastConvoTime < 12 || spRecent) && (mv > 0.56 || a.happiness > 0.65)) return 'Inspired';
+    if (a.relationship > 0.62 && (state.sensors.touch.stroke > 0.22 || (state.sensors.touch.cradleCalm || 0) > 0.35 || n.affection > 0.80)) return 'Affectionate';
+    if ((mv > 0.70 || a.happiness > 0.76) && (n.fun > 0.60 || ma > 0.54)) return state.intent === 'Play' ? 'Playful' : 'Joyful';
+    if (mv > 0.56 && n.rest > 0.72 && a.fear < 0.18 && ma < 0.48) return 'Serene';
+    if (state.intent === 'Explore' || (sg.visualNovelty || 0) > 0.30) return 'Curious';
+    return mv > 0.52 ? 'Content' : 'Reflective';
   }
 
   function captureSensorySnapshot() {
@@ -2339,6 +2350,56 @@
     }
   }
 
+  function analyzeSpeechCue(text, isFinal = false) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    const sp = state.sensors.speech;
+    const q = clean.toLowerCase();
+
+    // Score emotional & social signals from live spoken words
+    const posHits = (q.match(/\b(love|good|nice|happy|cute|friend|calm|safe|gentle|great|awesome|yay|fun|music|dance|sweet|thank|thanks|hello|hi|hey)\b/g) || []).length;
+    const negHits = (q.match(/\b(bad|stop|scared|afraid|angry|hurt|sad|hate|loud|no|danger|worry|cry)\b/g) || []).length;
+    const words = q.split(/\s+/).filter(Boolean).length;
+    const valence = Math.max(0.10, Math.min(0.96, 0.56 + posHits * 0.13 - negHits * 0.18));
+
+    sp.liveText = clean.slice(0, 80);
+    sp.valence = sp.valence * 0.45 + valence * 0.55;
+    sp.arousal = Math.min(0.95, Math.max(0.25, 0.35 + words * 0.04 + (posHits + negHits) * 0.08));
+    sp.socialDrive = Math.min(1, 0.42 + words * 0.05 + posHits * 0.10);
+    sp.wordRate = Math.min(1, words / 12);
+    sp.lastAt = state.ageSeconds;
+
+    state.sensors.lastSpoken = clean;
+    state.sensors.hearing.voiceScore = Math.max(state.sensors.hearing.voiceScore, isFinal ? 0.94 : 0.78);
+    state.sensors.hearing.vol = Math.max(state.sensors.hearing.vol, isFinal ? 0.65 : 0.46);
+
+    // Run live speech text through ConvoNet + Micro-LLM attention immediately
+    const feats = extractTextFeatures(clean);
+    const out = convoNet.forward(feats);
+    const classNames = convoNet.layerLabels[2];
+    let bestIdx = 0;
+    for (let i = 1; i < out.length; i++) {
+      if (out[i] > out[bestIdx]) bestIdx = i;
+    }
+    state.lastConvoClass = classNames[bestIdx];
+    state.lastConvoConf = out[bestIdx];
+
+    const qVec = localLLM.encodeQuery(clean);
+    let qEnergy = 0;
+    for (let i = 0; i < qVec.length; i++) qEnergy += Math.abs(qVec[i]);
+    localLLM.lastAttention = Math.min(0.99, Math.max(0.25, (qEnergy / qVec.length) * 1.8));
+
+    // Gentle affect steering even on live interim speech
+    const toneShift = (sp.valence - 0.5) * (isFinal ? 0.05 : 0.015);
+    state.affect.happiness = Math.max(0.05, Math.min(1, state.affect.happiness + toneShift));
+    state.affect.trust = Math.max(0.05, Math.min(1, state.affect.trust + (valence > 0.6 ? 0.012 : -0.008)));
+    if (negHits > 0) {
+      state.affect.fear = Math.min(1, state.affect.fear + 0.03 * negHits);
+    } else if (posHits > 0) {
+      state.affect.fear = Math.max(0.02, state.affect.fear - 0.02 * posHits);
+    }
+  }
+
   function startSpeechRecognition() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const vrBtn = document.getElementById('btnVoiceRecToggle');
@@ -2347,25 +2408,34 @@
     try {
       continuousVoiceRec = new SR();
       continuousVoiceRec.continuous = true;
-      continuousVoiceRec.interimResults = false;
+      continuousVoiceRec.interimResults = true;
+      continuousVoiceRec.maxAlternatives = 1;
       continuousVoiceRec.lang = state.preferredLang || navigator.language || 'en-US';
       continuousVoiceRec.onresult = (ev) => {
         const res = ev.results[ev.results.length - 1];
         if (res && res[0]) {
           const spoken = res[0].transcript.trim();
-          state.sensors.lastSpoken = spoken;
-          state.sensors.hearing.voiceScore = 0.92;
-          state.sensors.hearing.vol = Math.max(state.sensors.hearing.vol, 0.65);
-          handleUserMessage(spoken);
+          if (!spoken) return;
+          analyzeSpeechCue(spoken, !!res.isFinal);
+          if (res.isFinal) {
+            handleUserMessage(spoken);
+          }
         }
       };
-      continuousVoiceRec.onerror = () => {
-        state.sensors.voiceRecActive = false;
-        if (vrBtn) { vrBtn.textContent = 'Voice Rec: Off'; vrBtn.classList.remove('active'); }
+      continuousVoiceRec.onerror = (ev) => {
+        const err = ev && ev.error ? ev.error : '';
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+          state.sensors.voiceRecActive = false;
+          if (vrBtn) { vrBtn.textContent = 'Voice Rec: Off'; vrBtn.classList.remove('active'); }
+        }
       };
       continuousVoiceRec.onend = () => {
         if (state.sensors.voiceRecActive) {
-          try { continuousVoiceRec.start(); } catch (err) {}
+          setTimeout(() => {
+            if (state.sensors.voiceRecActive && continuousVoiceRec) {
+              try { continuousVoiceRec.start(); } catch (err) {}
+            }
+          }, 180);
         }
       };
       continuousVoiceRec.start();
@@ -2585,14 +2655,16 @@
 
     if (moveG > 0.55 || gForce > 0.75) {
       state.sensors.touch.impact = Math.min(1, Math.max(moveG, gForce));
+      state.sensors.touch.cradleCalm = Math.max(0, (state.sensors.touch.cradleCalm || 0) - 0.35);
       state.affect.fear = Math.min(1, state.affect.fear + 0.07);
       state.affect.trust = Math.max(0.05, state.affect.trust - 0.03);
       state.blob.squish = Math.min(1, state.blob.squish + 0.3);
       vibratePhone([20, 30, 20]);
       trainReasoningEvent('Guard', 0.9);
       recordEventMemory('Shake', `Phone shake (${moveG.toFixed(2)}g)`, 3000);
-    } else if (!state.blob.isSleeping && moveG > 0.07 && moveG < 0.32) {
-      state.sensors.touch.stroke = Math.min(1, state.sensors.touch.stroke + 0.12);
+    } else if (!state.blob.isSleeping && moveG > 0.05 && moveG < 0.30 && rotDeg < 45) {
+      state.sensors.touch.stroke = Math.min(1, state.sensors.touch.stroke + 0.10);
+      state.sensors.touch.cradleCalm = Math.min(1, (state.sensors.touch.cradleCalm || 0) + 0.14);
       state.affect.trust = Math.min(1, state.affect.trust + 0.003);
       state.affect.fear = Math.max(0.02, state.affect.fear - 0.004);
       recordEventMemory('Cradle', `Gentle cradling sway (${moveG.toFixed(2)}g)`, 9000);
@@ -2976,12 +3048,14 @@
         const variance = Math.max(0, (lumSq / n) - (meanLum * meanLum));
         const rc = Math.max(1, roiCnt);
 
-        state.sensors.sight.bright = meanLum;
-        state.sensors.sight.warmth = roiWarm / rc;
+        const luxNorm = state.sensors.ambientLux !== null ? Math.min(1, state.sensors.ambientLux / 550) : meanLum;
+        const targetBright = state.sensors.ambientLux !== null ? (meanLum * 0.78 + luxNorm * 0.22) : meanLum;
+        state.sensors.sight.bright = state.sensors.sight.bright * 0.68 + targetBright * 0.32;
+        state.sensors.sight.warmth = state.sensors.sight.warmth * 0.65 + (roiWarm / rc) * 0.35;
         state.sensors.sight.redRatio = roiRed / rc;
         state.sensors.sight.green = roiGreen / rc;
         state.sensors.sight.blueRatio = roiBlue / rc;
-        state.sensors.sight.color = Math.min(1, (roiSat / rc) * 2.1);
+        state.sensors.sight.color = state.sensors.sight.color * 0.65 + Math.min(1, (roiSat / rc) * 2.1) * 0.35;
         state.sensors.sight.center = roiLum / rc;
         state.sensors.sight.vertical = Math.max(0, Math.min(1, 0.5 + ((topLum - botLum) / (n * 0.5))));
         state.sensors.sight.qTL = qTL / qn;
@@ -3020,18 +3094,35 @@
           }
         }
 
-        state.sensors.sight.edge = Math.min(1, (edgeSum / n) * 2.8);
+        const newEdge = Math.min(1, (edgeSum / n) * 2.8);
+        const newTex = Math.min(1, Math.sqrt(variance) * 3.4);
+        state.sensors.sight.edge = state.sensors.sight.edge * 0.65 + newEdge * 0.35;
         state.sensors.sight.horizEdge = Math.min(1, (hEdge / n) * 4.2);
         state.sensors.sight.vertEdge = Math.min(1, (vEdge / n) * 4.2);
-        state.sensors.sight.textureVar = Math.min(1, Math.sqrt(variance) * 3.4);
+        state.sensors.sight.textureVar = state.sensors.sight.textureVar * 0.65 + newTex * 0.35;
         const bMean = borderCnt ? borderLum / borderCnt : meanLum;
         state.sensors.sight.centerContrast = Math.min(1, Math.abs(state.sensors.sight.center - bMean) * 2.5);
         state.sensors.sight.hueHist = hBins.map(c => c / n);
 
         const skinRatio = skinHits / (n * 0.45);
+        const structBonus = skinHits > 20 ? Math.min(0.32, state.sensors.sight.edge * 0.55 + state.sensors.sight.centerContrast * 0.45) : 0;
+        const fallbackFace = Math.min(0.92, Math.max(0.08, skinRatio * 0.72 + structBonus));
         state.sensors.sight.faceScore = state.sensors.sight.faceDetected
           ? 0.96
-          : Math.min(0.95, Math.max(0.1, skinRatio * 0.75 + state.sensors.sight.edge * 0.35 + (state.sensors.sight.center > 0.2 ? 0.15 : 0)));
+          : state.sensors.sight.faceScore * 0.60 + fallbackFace * 0.40;
+
+        // Running background model for visual novelty detection
+        const curVisVec = getVisualFeatureVec();
+        if (!bgVisualVec || bgVisualVec.length !== curVisVec.length) {
+          bgVisualVec = [...curVisVec];
+          state.sensors.sight.visualNovelty = 0.25;
+        } else {
+          const dist = visualDistance(curVisVec, bgVisualVec);
+          state.sensors.sight.visualNovelty = state.sensors.sight.visualNovelty * 0.70 + Math.min(1, dist * 4.2) * 0.30;
+          for (let k = 0; k < curVisVec.length; k++) {
+            bgVisualVec[k] = bgVisualVec[k] * 0.965 + curVisVec[k] * 0.035;
+          }
+        }
 
         if (!prevFrame || diff > 0.002 || !sampleLiveSensors.lastPrevAt || performance.now() - sampleLiveSensors.lastPrevAt > 75) {
           prevFrame = new Uint8ClampedArray(img);
@@ -3041,6 +3132,7 @@
     } else {
       const luxTarget = state.sensors.ambientLux !== null ? Math.min(1, state.sensors.ambientLux / 500) : 0.38;
       state.sensors.sight.motion *= 0.94;
+      state.sensors.sight.visualNovelty *= 0.92;
       state.sensors.sight.bright += (luxTarget - state.sensors.sight.bright) * 0.04;
       state.sensors.sight.edge = Math.min(1, 0.18 + state.sensors.sight.motion * 0.65);
       state.sensors.sight.center = Math.min(1, state.sensors.sight.bright * 1.05 + state.sensors.sight.motion * 0.2);
@@ -3057,10 +3149,11 @@
       micAnalyser.getByteFrequencyData(micData);
       const len = micData.length;
       let bassSum = 0, midSum = 0, trebleSum = 0, total = 0, maxBin = 0;
-      let weightedFreq = 0, fluxSum = 0;
+      let weightedFreq = 0, fluxSum = 0, logSum = 0;
       for (let i = 0; i < len; i++) {
         const v = micData[i] / 255;
         total += v;
+        logSum += Math.log(v + 0.002);
         weightedFreq += i * v;
         if (prevMicData) {
           const d = v - (prevMicData[i] / 255);
@@ -3072,22 +3165,28 @@
         else trebleSum += v;
       }
       prevMicData = new Uint8Array(micData);
+      const arithMean = Math.max(0.002, total / len);
+      const geomMean = Math.exp(logSum / len);
+      const rawFlatness = total > 0.04 ? Math.min(1, Math.max(0, geomMean / arithMean)) : 0.45;
+      hr.flatness = (hr.flatness || 0.2) * 0.6 + rawFlatness * 0.4;
+
       const centroid = total > 0.04 ? Math.min(1, (weightedFreq / (total * len)) * 1.8) : 0.2;
       const flux = Math.min(1, (fluxSum / len) * 6.0);
       hr.centroid = hr.centroid * 0.6 + centroid * 0.4;
       hr.flux = Math.min(1, hr.flux * 0.55 + flux * 0.45);
-      const vol = Math.min(1, (total / len) * 2.2);
+      const vol = Math.min(1, arithMean * 2.2);
       const bass = Math.min(1, (bassSum / (len * 0.2)) * 1.8);
       const mid = Math.min(1, (midSum / (len * 0.35)) * 2.0);
       const treble = Math.min(1, (trebleSum / (len * 0.45)) * 2.2);
       const spike = Math.max(0, vol - hr.vol) * 2.8;
-      const tonality = total > 0.05 ? Math.min(1, (maxBin / (total / len)) * 0.28) : 0.15;
+      const peakiness = total > 0.05 ? Math.min(1, (maxBin / arithMean) * 0.24) : 0.15;
+      const tonality = Math.min(1, peakiness * 0.65 + (1 - hr.flatness) * 0.45);
 
       hr.vol = hr.vol * 0.55 + vol * 0.45;
       hr.bass = hr.bass * 0.6 + bass * 0.4;
       hr.mid = hr.mid * 0.6 + mid * 0.4;
       hr.treble = hr.treble * 0.6 + treble * 0.4;
-      hr.tonality = hr.tonality * 0.7 + tonality * 0.3;
+      hr.tonality = hr.tonality * 0.68 + tonality * 0.32;
       hr.spike = Math.min(1, hr.spike * 0.68 + spike);
       if (micTimeData && audioCtx) {
         micAnalyser.getByteTimeDomainData(micTimeData);
@@ -3109,11 +3208,16 @@
           hr.pitchLabel = 'Quiet';
         }
       }
-      const pitchVoiceBonus = (hr.pitchHz >= 80 && hr.pitchHz <= 320) ? 0.35 : 0;
-      hr.voiceScore = Math.min(1, Math.max(0, mid * 1.10 + pitchVoiceBonus - bass * 0.30 - (hr.spike > 0.5 ? 0.28 : 0)));
+      const pitchVoiceBonus = (hr.pitchHz >= 80 && hr.pitchHz <= 320) ? 0.34 : 0;
+      const harmonicVoiceBonus = (1 - hr.flatness) * 0.22;
+      hr.voiceScore = Math.min(1, Math.max(0, mid * 0.95 + pitchVoiceBonus + harmonicVoiceBonus - bass * 0.28 - (hr.spike > 0.5 ? 0.28 : 0)));
 
-      if (bass > 0.38 && spike > 0.12) {
-        hr.rhythm = Math.min(1, hr.rhythm + 0.22);
+      // Adaptive moving-average bass onset detection
+      bassHist.push(bass);
+      if (bassHist.length > 14) bassHist.shift();
+      const bassAvg = bassHist.reduce((a, b) => a + b, 0) / Math.max(1, bassHist.length);
+      if (bass > Math.max(0.24, bassAvg * 1.28) && (flux > 0.06 || spike > 0.08)) {
+        hr.rhythm = Math.min(1, hr.rhythm + 0.24);
         hr.beatPhase = 1;
         state.blob.danceBounce = Math.min(1, state.blob.danceBounce + 0.45);
       } else {
@@ -3121,6 +3225,7 @@
       }
     } else if (state.musicMode !== 'off') {
       hr.vol = Math.min(1, hr.vol * 0.96 + 0.02);
+      hr.flatness = 0.14;
       hr.beatPhase *= 0.88;
     } else {
       hr.vol *= 0.91;
@@ -3139,8 +3244,11 @@
     state.blob.danceBounce *= 0.90;
     state.sensors.touch.pressure *= 0.9;
     state.sensors.touch.stroke *= 0.92;
+    state.sensors.touch.cradleCalm = (state.sensors.touch.cradleCalm || 0) * 0.94;
     state.sensors.touch.impact *= 0.86;
     state.sensors.touch.shakeG *= 0.88;
+    state.sensors.speech.arousal = Math.max(0.20, (state.sensors.speech.arousal || 0.25) * 0.97);
+    state.sensors.speech.socialDrive = Math.max(0.10, (state.sensors.speech.socialDrive || 0.12) * 0.97);
     if (performance.now() - lastOrientEventTime > 250) {
       state.sensors.touch.tiltX *= 0.92;
       state.sensors.touch.tiltY *= 0.92;
@@ -3337,47 +3445,97 @@
   function stepNeuralNetworks(dt) {
     const stage = getExistenceStage();
     const s = state.sensors;
+    const sp = s.speech;
 
     const recVNow = recognizeVisual();
     const recANow = recognizeAudio();
-    s.sight.visRec = recVNow.isLearned ? recVNow.conf / 100 : Math.min(0.75, s.sight.faceScore * 0.7 + s.sight.motion * 0.25);
-    s.hearing.voiceRec = Math.min(1, Math.max(s.hearing.voiceScore, recANow.label === 'Voice / Speech' ? 0.78 : 0));
+    s.sight.visRec = recVNow.isLearned
+      ? recVNow.conf / 100
+      : Math.min(0.78, s.sight.faceScore * 0.60 + s.sight.motion * 0.20 + (s.sight.visualNovelty || 0) * 0.25);
+    s.hearing.voiceRec = Math.min(1, Math.max(
+      s.hearing.voiceScore,
+      recANow.label.includes('Voice') ? 0.78 : 0,
+      ((state.ageSeconds - sp.lastAt) < 4) ? 0.82 : 0
+    ));
 
+    // Continuous sensory network inference across Sight, Hearing, and Touch
     const sightOut = sensoryNets.sight.forward([
-      s.sight.bright, s.sight.motion, s.sight.warmth, s.sight.edge, s.sight.faceScore, state.crossSupport.hearingToSight
+      s.sight.bright,
+      Math.max(s.sight.motion, (s.sight.visualNovelty || 0) * 0.65),
+      s.sight.warmth,
+      s.sight.edge,
+      s.sight.faceScore,
+      state.crossSupport.hearingToSight
     ]);
     const hearingOut = sensoryNets.hearing.forward([
-      s.hearing.vol, s.hearing.bass, s.hearing.tonality, s.hearing.voiceScore, s.hearing.spike, state.crossSupport.sightToHearing
+      s.hearing.vol,
+      s.hearing.bass,
+      s.hearing.tonality,
+      s.hearing.voiceScore,
+      s.hearing.spike,
+      state.crossSupport.sightToHearing
     ]);
     const touchOut = sensoryNets.touch.forward([
-      s.touch.pressure, s.touch.stroke, s.touch.impact, s.touch.tiltX, s.touch.tiltY, state.crossSupport.sightToTouch
+      s.touch.pressure,
+      Math.max(s.touch.stroke, (s.touch.cradleCalm || 0) * 0.85),
+      s.touch.impact,
+      s.touch.tiltX,
+      s.touch.tiltY,
+      state.crossSupport.sightToTouch
     ]);
 
-    const mLoad = (sightOut[1] + hearingOut[1] + touchOut[1]) / 3;
+    // Continuous Language & Micro-LLM signals connected into Master Brain
+    const spRecent = (state.ageSeconds - sp.lastAt) < 12;
+    const convoOut = spRecent && sp.liveText
+      ? convoNet.forward(extractTextFeatures(sp.liveText))
+      : convoNet.outputs;
+    if (!spRecent) {
+      for (let i = 0; i < convoNet.outputs.length; i++) {
+        convoNet.outputs[i] = convoNet.outputs[i] * 0.985 + 0.0025;
+      }
+    }
+    const langTone = Math.min(1, Math.max(0.10,
+      sp.valence * 0.48 +
+      ((convoOut[6] || 0) * 0.16 + (convoOut[7] || 0) * 0.22 + (convoOut[8] || 0) * 0.18 + (convoOut[0] || 0) * 0.14)
+    ));
+    const speechCue = Math.min(1, Math.max(
+      s.hearing.voiceRec * 0.62,
+      spRecent ? (0.68 + sp.socialDrive * 0.30) : 0.08
+    ));
+    const llmAttn = Math.min(1, Math.max(0.15, localLLM.lastAttention || 0.35));
+    const crossSupMean = (state.crossSupport.sightToHearing + state.crossSupport.hearingToSight + state.crossSupport.sightToTouch + state.crossSupport.touchToSight) * 0.25;
+
+    // Master Brain integrates ALL sensory nets + Speech + ConvoNet + Micro-LLM + Affect
+    const mLoad = (sightOut[1] + hearingOut[1] + touchOut[1] + speechCue * 0.6) / 3.6;
     const mOut = masterNet.forward([
       sightOut[0], sightOut[4],
-      hearingOut[0], hearingOut[3], hearingOut[2],
-      touchOut[0], touchOut[1],
+      hearingOut[0], hearingOut[2],
+      speechCue, langTone,
+      touchOut[0], touchOut[1], touchOut[2],
+      llmAttn, crossSupMean,
       state.affect.morale, state.affect.trust, state.affect.fear
     ]);
-    for (let i = 0; i < 3; i++) {
-      state.masterGains[i] = 0.65 + mOut[i] * 0.7;
+    for (let i = 0; i < 4; i++) {
+      state.masterGains[i] = 0.60 + mOut[i] * 0.80;
     }
-    state.masterArousal = mOut[3];
-    state.surpriseLevel = Math.abs(mOut[4] - mLoad);
+    state.masterMoodValence = state.masterMoodValence * 0.72 + mOut[4] * 0.28;
+    state.masterArousal = state.masterArousal * 0.65 + mOut[5] * 0.35;
+    state.surpriseLevel = Math.abs(mOut[6] - mLoad);
+    state.masterDecisionDrive = (mOut[0] + mOut[1] + mOut[2] + mOut[3]) * 0.25;
 
     state.crossSupport.sightToHearing = (sightOut[1] * 0.65 + s.sight.motion * 0.35) * state.masterGains[0];
-    state.crossSupport.hearingToSight = hearingOut[1] * 0.6 + hearingOut[0] * 0.4;
-    state.crossSupport.sightToTouch = sightOut[0] * 0.5 + sightOut[1] * 0.5;
-    state.crossSupport.touchToSight = touchOut[0] * 0.5 + Math.abs(s.touch.tiltX) * 0.4;
+    state.crossSupport.hearingToSight = (hearingOut[1] * 0.55 + hearingOut[0] * 0.45) * state.masterGains[1];
+    state.crossSupport.sightToTouch = (sightOut[0] * 0.5 + sightOut[1] * 0.5) * state.masterGains[0];
+    state.crossSupport.touchToSight = (touchOut[0] * 0.5 + Math.abs(s.touch.tiltX) * 0.4) * state.masterGains[2];
 
-    // Morale, Trust, and Fear dynamics
-    const positiveStim = touchOut[0] * 0.03 + hearingOut[2] * 0.025 + sightOut[2] * 0.015;
-    const threatStim = s.hearing.spike * 0.08 + s.touch.impact * 0.12;
+    // Affect dynamics steered by Senses, Speech, and Master Mood Valence
+    const positiveStim = touchOut[0] * 0.028 + hearingOut[2] * 0.024 + sightOut[2] * 0.015 + (spRecent ? sp.valence * 0.025 : 0);
+    const threatStim = s.hearing.spike * 0.08 + s.touch.impact * 0.12 + (spRecent && sp.valence < 0.35 ? 0.03 : 0);
+    const masterValenceShift = (state.masterMoodValence - 0.52) * 0.045;
 
-    state.affect.fear = Math.max(0.02, Math.min(1, state.affect.fear + (threatStim - 0.028 * (1 + state.affect.trust * 0.5)) * dt));
-    state.affect.morale = Math.max(0.05, Math.min(1, state.affect.morale + (positiveStim - threatStim * 0.5 - 0.002) * dt));
-    state.affect.trust = Math.max(0.05, Math.min(1, state.affect.trust + (s.touch.stroke * 0.035 - s.touch.impact * 0.06 - s.hearing.spike * 0.025) * dt));
+    state.affect.fear = Math.max(0.02, Math.min(1, state.affect.fear + (threatStim - 0.028 * (1 + state.affect.trust * 0.5) - Math.max(0, masterValenceShift * 0.35)) * dt));
+    state.affect.morale = Math.max(0.05, Math.min(1, state.affect.morale + (positiveStim + masterValenceShift * 0.4 - threatStim * 0.5 - 0.002) * dt));
+    state.affect.trust = Math.max(0.05, Math.min(1, state.affect.trust + (s.touch.stroke * 0.035 + (spRecent && sp.valence > 0.62 ? 0.012 : 0) - s.touch.impact * 0.06 - s.hearing.spike * 0.025) * dt));
 
     // Needs dynamics & phone-down rest/sleep cycle
     const isCurrentlyStill = (s.touch.moveG || 0) < 0.045 && s.touch.shakeG < 0.06 && rotSpeedDeg < 14 && s.touch.tiltSpeed < 0.18;
@@ -3408,39 +3566,47 @@
         sleepHintShown = false;
       }
     }
-    state.needs.affection = Math.max(0.05, Math.min(1, state.needs.affection - 0.0018 * dt + (s.touch.stroke * 0.03 + s.hearing.voiceRec * 0.015) * dt));
+    state.needs.affection = Math.max(0.05, Math.min(1, state.needs.affection - 0.0018 * dt + (s.touch.stroke * 0.03 + s.hearing.voiceRec * 0.015 + (spRecent ? 0.012 : 0)) * dt));
     state.needs.fun = Math.max(0.05, Math.min(1, state.needs.fun - 0.0020 * dt + (s.hearing.rhythm * 0.03 + Math.abs(s.touch.tiltX) * 0.012) * dt));
 
-    // Relationship & Happiness dynamics
-    const bondDelta = (s.touch.stroke * 0.014 + s.hearing.voiceRec * 0.008 - s.touch.impact * 0.022 - s.hearing.spike * 0.012) * dt;
+    // Relationship & Happiness controlled by Master Brain + Affect + Needs
+    const bondDelta = (s.touch.stroke * 0.014 + s.hearing.voiceRec * 0.008 + (spRecent ? 0.008 : 0) - s.touch.impact * 0.022 - s.hearing.spike * 0.012) * dt;
     state.affect.relationship = Math.max(0.05, Math.min(1, state.affect.relationship + bondDelta));
     const avgNeeds = (state.needs.energy + state.needs.rest + state.needs.affection + state.needs.fun) / 4;
-    const happyTarget = state.affect.morale * 0.30 + avgNeeds * 0.35 + state.affect.relationship * 0.20 + (1 - state.affect.fear) * 0.15;
-    state.affect.happiness = Math.max(0.05, Math.min(1, state.affect.happiness + (happyTarget - state.affect.happiness) * 0.45 * dt));
+    const happyTarget = state.affect.morale * 0.24 + avgNeeds * 0.30 + state.affect.relationship * 0.16 + (1 - state.affect.fear) * 0.14 + state.masterMoodValence * 0.16;
+    state.affect.happiness = Math.max(0.05, Math.min(1, state.affect.happiness + (happyTarget - state.affect.happiness) * 0.50 * dt));
     state.affect.mood = computeMood();
     s.touch.tiltSpeed *= Math.pow(0.2, dt);
 
+    // Master Brain routes gain-weighted Senses, Speech, and Mood straight into Decision Brain (16 inputs)
+    const mSight = Math.min(1, sightOut[0] * state.masterGains[0] * 0.72);
+    const mHear = Math.min(1, hearingOut[0] * state.masterGains[1] * 0.72);
+    const mTouch = Math.min(1, touchOut[0] * state.masterGains[2] * 0.72);
+    const mSpeech = Math.min(1, speechCue * state.masterGains[3] * 0.72);
+
     const rInputs = [
-      sightOut[0], sightOut[1], sightOut[4],
-      hearingOut[2], hearingOut[1], hearingOut[3],
-      touchOut[0], touchOut[1], touchOut[3],
-      state.affect.morale, state.affect.trust, state.affect.fear,
-      state.surpriseLevel, (state.affect.trust + state.affect.morale) * 0.5
+      mSight, sightOut[1], sightOut[4],
+      mHear, hearingOut[2], hearingOut[1],
+      mSpeech, langTone,
+      mTouch, touchOut[1], touchOut[3],
+      state.masterMoodValence, state.masterArousal,
+      state.affect.morale, state.affect.trust, state.affect.fear
     ];
     const rOut = reasoningNet.forward(rInputs);
 
     const intentNames = reasoningNet.layerLabels[3];
     const musicBoost = (recANow.label.includes('Music') || recANow.label.includes('Melody')) ? 0.18 : 0;
 
+    // Master Brain priorities + Speech + Senses + Habits shape final decision
     const habitBoost = [
-      state.habits.light_track.strength * 0.22 + state.affect.morale * 0.16, // Explore
-      state.habits.gentle_purr.strength * 0.24 + s.touch.stroke * 0.26 + (state.affect.fear > 0.35 && state.affect.trust > 0.4 ? 0.18 : 0) + (state.needs.affection < 0.35 ? 0.24 : 0), // Seek Comfort
-      state.habits.convo_greet.strength * 0.22 + (state.ageSeconds - state.lastConvoTime < 6 ? 0.28 : 0) + (recANow.label === 'Voice / Speech' ? 0.22 : 0) + (state.needs.affection < 0.40 ? 0.18 : 0), // Converse
-      state.habits.tilt_balance.strength * 0.20 + (Math.abs(s.touch.tiltX) + Math.abs(s.touch.tiltY)) * 0.25 + (state.needs.energy < 0.35 ? 0.22 : 0), // Savor / Balance
-      state.habits.fear_recover.strength * 0.20 + (state.affect.morale < 0.35 || state.needs.rest < 0.32 ? 0.28 : 0), // Calm Down
-      state.affect.fear * 0.55 + (hearingOut[1] + touchOut[1]) * 0.28, // Guard
-      state.habits.sound_orient.strength * 0.24 + musicBoost + s.hearing.rhythm * 0.22 + state.affect.morale * 0.12 + (state.needs.fun < 0.38 ? 0.20 : 0), // Play
-      (state.memories.length > 0 ? 0.12 : 0.04) + state.affect.trust * 0.14 // Reflect
+      state.habits.light_track.strength * 0.20 + mSight * 0.18 + (s.sight.visualNovelty || 0) * 0.14 + state.affect.morale * 0.12, // Explore
+      state.habits.gentle_purr.strength * 0.22 + mTouch * 0.20 + s.touch.stroke * 0.22 + (state.affect.fear > 0.35 && state.affect.trust > 0.4 ? 0.16 : 0) + (state.needs.affection < 0.35 ? 0.22 : 0), // Seek Comfort
+      state.habits.convo_greet.strength * 0.20 + mSpeech * 0.26 + (spRecent ? 0.26 : 0) + (state.ageSeconds - state.lastConvoTime < 6 ? 0.22 : 0) + (state.needs.affection < 0.40 ? 0.16 : 0), // Converse
+      state.habits.tilt_balance.strength * 0.18 + (Math.abs(s.touch.tiltX) + Math.abs(s.touch.tiltY)) * 0.22 + state.masterMoodValence * 0.12 + (state.needs.energy < 0.35 ? 0.20 : 0), // Savor
+      state.habits.fear_recover.strength * 0.18 + (state.affect.morale < 0.35 || state.needs.rest < 0.32 || state.masterMoodValence < 0.36 ? 0.24 : 0), // Calm Down
+      state.affect.fear * 0.50 + (hearingOut[1] + touchOut[1]) * 0.25 + (1 - state.masterMoodValence) * 0.18, // Guard
+      state.habits.sound_orient.strength * 0.20 + musicBoost + mHear * 0.16 + s.hearing.rhythm * 0.20 + state.masterMoodValence * 0.14 + (state.needs.fun < 0.38 ? 0.18 : 0), // Play
+      (state.memories.length > 0 ? 0.12 : 0.04) + llmAttn * 0.18 + state.affect.trust * 0.14 // Reflect
     ];
 
     let bestIdx = 0;
@@ -3453,7 +3619,7 @@
       }
     }
     state.intent = intentNames[bestIdx];
-    state.intentConfidence = Math.min(0.99, bestScore / 1.4);
+    state.intentConfidence = Math.min(0.99, bestScore / 1.5);
 
     consolidateAccum += dt;
     if (consolidateAccum >= 1.1) {
@@ -3490,18 +3656,23 @@
         Math.min(0.95, 0.20 + state.affect.trust * 0.65 + s.touch.stroke * 0.2)
       ], stage.plasticity, 0.55);
 
+      const moodValTarget = Math.max(0.10, Math.min(0.95,
+        state.affect.happiness * 0.42 + state.affect.morale * 0.28 + langTone * 0.22 - state.affect.fear * 0.32 + 0.14
+      ));
       const mTarget = [
-        Math.min(0.95, 0.3 + sightOut[1] * 0.6),
-        Math.min(0.95, 0.3 + hearingOut[0] * 0.4 + hearingOut[2] * 0.45),
-        Math.min(0.95, 0.35 + touchOut[0] * 0.5 + touchOut[1] * 0.3),
-        Math.min(0.95, 0.25 + mLoad * 0.65),
-        Math.min(0.95, mLoad)
+        Math.min(0.95, 0.25 + sightOut[1] * 0.55 + (s.sight.visualNovelty || 0) * 0.25),
+        Math.min(0.95, 0.25 + hearingOut[0] * 0.38 + hearingOut[2] * 0.42),
+        Math.min(0.95, 0.30 + touchOut[0] * 0.48 + touchOut[1] * 0.28),
+        Math.min(0.95, 0.20 + speechCue * 0.62 + llmAttn * 0.18),
+        moodValTarget,
+        Math.min(0.95, 0.22 + mLoad * 0.65),
+        Math.min(0.95, Math.max(0.08, mLoad * 0.85))
       ];
-      masterNet.train(mTarget, stage.plasticity, 0.45);
+      masterNet.train(mTarget, stage.plasticity, 0.48);
 
       const homeoTarget = [0.22, 0.22, 0.22, 0.20, 0.20, 0.14, 0.24, 0.20];
       homeoTarget[bestIdx] = 0.86;
-      reasoningNet.train(homeoTarget, stage.plasticity, 0.35);
+      reasoningNet.train(homeoTarget, stage.plasticity, 0.38);
 
       if (s.cameraLive && s.sight.motion > 0.65) {
         recordEventMemory('Sight', 'Sudden visual motion detected', 5000);
@@ -3522,18 +3693,20 @@
 
   function updateReasoningTrace(sightOut, hearingOut, touchOut, audioRec) {
     const reasons = [];
+    if ((state.ageSeconds - state.sensors.speech.lastAt) < 10) reasons.push(`Live Speech ("${state.lastConvoClass}")`);
+    if (state.masterMoodValence > 0.68) reasons.push(`Master Valence +${Math.round(state.masterMoodValence * 100)}%`);
+    else if (state.masterMoodValence < 0.36) reasons.push(`Master Caution (${Math.round(state.masterMoodValence * 100)}%)`);
     if (state.affect.fear > 0.45) reasons.push(`Elevated Fear (${Math.round(state.affect.fear * 100)}%)`);
     if (state.affect.trust > 0.7) reasons.push(`High Trust (${Math.round(state.affect.trust * 100)}%)`);
-    if (state.affect.morale > 0.75) reasons.push(`High Morale (${Math.round(state.affect.morale * 100)}%)`);
     if (Math.abs(state.sensors.touch.tiltX) > 0.25 || Math.abs(state.sensors.touch.tiltY) > 0.25) reasons.push('Senses phone tilt');
     if (audioRec.label.includes('Music') || audioRec.label.includes('Melody')) reasons.push(`Hears ${audioRec.label}`);
     else if (hearingOut[1] > 0.55) reasons.push('Startled by sharp sound');
     if (touchOut[0] > 0.58) reasons.push('Feels comforting touch');
 
     const topHabit = Object.values(state.habits).sort((a, b) => b.strength - a.strength)[0];
-    const base = reasons.length ? reasons.join(' + ') : 'All 3 phone sensory nets are steady';
+    const base = reasons.length ? reasons.join(' + ') : 'All senses, Speech & LLM feed the Master Brain';
     document.getElementById('reasonTrace').textContent =
-      `${base} -> 4-layer Reasoning Net chooses "${state.intent}" (${Math.round(state.intentConfidence * 100)}% confidence), guided by "${topHabit.label}".`;
+      `${base} -> Master Brain + 4-layer Decision Brain choose "${state.intent}" (${Math.round(state.intentConfidence * 100)}%) & Mood "${state.affect.mood}", guided by "${topHabit.label}".`;
   }
 
   function findRelatedMemory(userText) {
@@ -3833,6 +4006,7 @@
     if (state.blob.isSleeping) {
       wakeUp('chat');
     }
+    analyzeSpeechCue(clean, true);
     const snap = captureSensorySnapshot();
     addMessage('user', clean, `Senses recorded: ${formatSenseSummary(snap)} | M:${snap.morale}% T:${snap.trust}% F:${snap.fear}%`);
 
@@ -4519,16 +4693,18 @@
     });
 
     renderNetCanvas(document.getElementById('masterNetCanvas'), masterNet);
-    const senseNames = ['Sight', 'Hearing', 'Touch'];
+    const senseNames = ['Sight', 'Hearing', 'Touch', 'Speech'];
     let topSenseIdx = 0;
-    for (let i = 1; i < 3; i++) {
-      if (state.masterGains[i] > state.masterGains[topSenseIdx]) topSenseIdx = i;
+    for (let i = 1; i < 4; i++) {
+      if ((state.masterGains[i] || 0) > (state.masterGains[topSenseIdx] || 0)) topSenseIdx = i;
     }
     document.getElementById('masterDirective').textContent =
-      `Master Coordinator prioritizes ${senseNames[topSenseIdx]} (${Math.round(state.masterGains[topSenseIdx] * 100)}% gain) · Arousal ${Math.round(state.masterArousal * 100)}% · Fear ${fPct}%.`;
+      `Master Brain prioritizes ${senseNames[topSenseIdx]} (${Math.round((state.masterGains[topSenseIdx] || 1) * 100)}% gain) -> Mood "${state.affect.mood}" (Valence ${Math.round((state.masterMoodValence || 0.6) * 100)}%) & Decision "${state.intent}".`;
     document.getElementById('masterStats').innerHTML = senseNames.map((nm, idx) =>
-      `<span>${nm}: <strong>${Math.round(state.masterGains[idx] * 100)}%</strong></span>`
-    ).join('') + `<span>Updates: <strong>${masterNet.updates}</strong></span>`;
+      `<span>${nm}: <strong>${Math.round((state.masterGains[idx] || 1) * 100)}%</strong></span>`
+    ).join('') +
+      `<span>Valence: <strong>${Math.round((state.masterMoodValence || 0.6) * 100)}%</strong></span>` +
+      `<span>Updates: <strong>${masterNet.updates}</strong></span>`;
 
     renderNetCanvas(document.getElementById('reasoningNetCanvas'), reasoningNet);
     const convoCanvas = document.getElementById('convoNetCanvas');
@@ -4568,7 +4744,7 @@
     }
     document.getElementById('reasoningStats').innerHTML =
       `<span>Top Action: <strong>${state.intent}</strong></span>` +
-      `<span>Nodes: <strong>46 (14-14-10-8)</strong></span>` +
+      `<span>Nodes: <strong>48 (16-14-10-8)</strong></span>` +
       `<span>Updates: <strong>${reasoningNet.updates}</strong></span>` +
       `<span>Plasticity: <strong>${Math.round(stage.plasticity * 100)}%</strong></span>`;
 
