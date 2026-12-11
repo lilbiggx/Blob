@@ -1729,7 +1729,7 @@
       lastSpoken: '',
       sight: { bright: 0.38, motion: 0.1, warmth: 0.52, edge: 0.18, center: 0.38, green: 0.34, color: 0.25, vertical: 0.5, faceScore: 0.2, visRec: 0.2, focusX: 0.5, focusY: 0.5, qTL: 0.38, qTR: 0.38, qBL: 0.38, qBR: 0.38, redRatio: 0.34, blueRatio: 0.33, horizEdge: 0.12, vertEdge: 0.12, textureVar: 0.15, centerContrast: 0.12, hueHist: [0.25, 0.25, 0.25, 0.25], faceDetected: false, faceBox: null, motionX: 0.5, motionY: 0.5, motionBox: null },
       hearing: { vol: 0.05, bass: 0.05, mid: 0.05, treble: 0.05, tonality: 0.2, spike: 0.0, rhythm: 0.05, voiceScore: 0.05, voiceRec: 0.1, beatPhase: 0, pitchHz: 0, pitchNorm: 0, pitchLabel: 'Quiet', centroid: 0.25, flux: 0, zcr: 0.1 },
-      touch: { pressure: 0, stroke: 0, impact: 0, tiltX: 0, tiltY: 0, prevTiltX: 0, prevTiltY: 0, tiltSpeed: 0, shakeG: 0, beta: 0, gamma: 0 }
+      touch: { pressure: 0, stroke: 0, impact: 0, tiltX: 0, tiltY: 0, prevTiltX: 0, prevTiltY: 0, tiltSpeed: 0, shakeG: 0, moveG: 0, beta: 0, gamma: 0 }
     },
     crossSupport: {
       sightToHearing: 0,
@@ -1920,6 +1920,7 @@
   }
 
   function computeMood() {
+    if (state.blob.isSleeping) return 'Sleeping';
     const a = state.affect;
     const n = state.needs;
     const sg = state.sensors.sight;
@@ -2428,10 +2429,29 @@
 
   let lastOrientEventTime = 0;
   let lastMotionEventTime = 0;
+  let lastDeviceOrientTime = 0;
+  let lastRosEventTime = 0;
   let gyroZeroGamma = 0;
-  let gyroZeroBeta = 35;
+  let gyroZeroBeta = 0;
   let gyroCalibrated = false;
   let genericSensorsStarted = false;
+
+  let lastMappedGamma = 0;
+  let lastMappedBeta = 0;
+  let hasOrientationSample = false;
+  let gravBaseX = 0;
+  let gravBaseY = 0;
+  let gravBaseZ = 9.81;
+  let gravBaseReady = false;
+  let rotSpeedDeg = 0;
+  let phoneStillSeconds = 0;
+  let sleepStartTime = 0;
+  let sleepAnchorGamma = 0;
+  let sleepAnchorBeta = 0;
+  let sleepAnchorGrav = { x: 0, y: 0, z: 9.81 };
+  let sleepPickupHits = 0;
+  let sleepHintShown = false;
+
   const permState = {
     camera: 'prompt',
     mic: 'prompt',
@@ -2454,8 +2474,137 @@
     return { g: rawGamma, b: rawBeta };
   }
 
+  function isPhoneFlat() {
+    if (hasOrientationSample && Math.abs(lastMappedGamma) < 20 && Math.abs(lastMappedBeta) < 20) return true;
+    if (gravBaseReady && Math.abs(gravBaseZ) > 8.4 && Math.hypot(gravBaseX, gravBaseY) < 4.5) return true;
+    return false;
+  }
+
+  function enterSleep(reason = 'phone_down') {
+    if (state.blob.isSleeping) return;
+    state.blob.isSleeping = true;
+    sleepStartTime = performance.now();
+    sleepAnchorGamma = lastMappedGamma;
+    sleepAnchorBeta = lastMappedBeta;
+    sleepAnchorGrav = { x: gravBaseX, y: gravBaseY, z: gravBaseZ };
+    sleepPickupHits = 0;
+    sleepHintShown = false;
+    const el = document.getElementById('thoughtBubble');
+    if (el) {
+      el.textContent = reason === 'nap_btn'
+        ? "Zzz... Taking a nap. Pick up your phone or tap me to wake up! 💤"
+        : "Zzz... Resting peacefully while your phone is down. Pick it up to wake me up! 💤";
+    }
+    recordEventMemory('Rest', reason === 'nap_btn' ? 'Lumi took a nap' : 'Fell asleep with phone put down', 3000);
+  }
+
+  function wakeUp(reason = 'pickup') {
+    if (!state.blob.isSleeping) return;
+    state.blob.isSleeping = false;
+    sleepPickupHits = 0;
+    phoneStillSeconds = 0;
+    sleepHintShown = false;
+    state.blob.danceBounce = 0.55;
+    state.blob.squish = 0.35;
+    spawnParticles(state.blob.x, state.blob.y, '#fcd34d', 8, '☀️');
+    playTone(540, 0.12, 'sine', 0.05);
+    vibratePhone(25);
+    const el = document.getElementById('thoughtBubble');
+    if (el) {
+      el.textContent = reason === 'pickup'
+        ? "Yawn... You picked up my phone! I'm awake now and feeling rested! ☀️"
+        : reason === 'chat'
+          ? "Yawn... Good morning! I woke up to talk with you! ☀️"
+          : "Yawn... Good morning! You woke me up! ☀️";
+    }
+    showToast("Lumi woke up!");
+    recordEventMemory('Wake', reason === 'pickup' ? 'Woke up when phone was picked up' : 'Lumi woke up', 2500);
+  }
+
+  function checkSleepPickup(linearDeltaG, rotDeg, gravVec) {
+    if (!state.blob.isSleeping) return;
+    if (performance.now() - sleepStartTime < 1100) return;
+    const angleDiff = hasOrientationSample
+      ? Math.hypot(lastMappedGamma - sleepAnchorGamma, lastMappedBeta - sleepAnchorBeta)
+      : 0;
+    const gravDiff = (gravVec && gravBaseReady)
+      ? Math.hypot(gravVec.x - sleepAnchorGrav.x, gravVec.y - sleepAnchorGrav.y, gravVec.z - sleepAnchorGrav.z) / 9.81
+      : 0;
+
+    if (angleDiff > 9 || gravDiff > 0.16 || rotDeg > 22 || linearDeltaG > 0.13) {
+      sleepPickupHits += 1;
+      if (angleDiff > 14 || gravDiff > 0.24 || linearDeltaG > 0.20 || rotDeg > 35 || sleepPickupHits >= 2) {
+        wakeUp('pickup');
+      }
+    } else {
+      sleepPickupHits = Math.max(0, sleepPickupHits - 0.25);
+    }
+  }
+
+  function processAccelerometerSample(ax, ay, az, linearAcc, rotDeg) {
+    lastMotionEventTime = performance.now();
+    state.sensors.motionLive = true;
+
+    if (!gravBaseReady) {
+      gravBaseX = ax;
+      gravBaseY = ay;
+      gravBaseZ = az;
+      gravBaseReady = true;
+    } else {
+      gravBaseX += (ax - gravBaseX) * 0.08;
+      gravBaseY += (ay - gravBaseY) * 0.08;
+      gravBaseZ += (az - gravBaseZ) * 0.08;
+    }
+
+    const deltaFromBase = Math.hypot(ax - gravBaseX, ay - gravBaseY, az - gravBaseZ) / 9.81;
+    const pureLinG = (linearAcc && linearAcc.x !== null && linearAcc.x !== undefined)
+      ? Math.hypot(linearAcc.x || 0, linearAcc.y || 0, linearAcc.z || 0) / 9.81
+      : 0;
+    const moveG = Math.max(deltaFromBase, pureLinG);
+    state.sensors.touch.moveG = Math.min(2.5, Math.max(moveG, (state.sensors.touch.moveG || 0) * 0.65));
+
+    const mag = Math.hypot(ax, ay, az);
+    const gForce = Math.max(moveG, Math.abs(mag - 9.81) / 9.81 * 0.5);
+    state.sensors.touch.shakeG = Math.min(2.5, Math.max(moveG, state.sensors.touch.shakeG * 0.72));
+
+    if (rotDeg > 0) {
+      rotSpeedDeg = rotSpeedDeg * 0.5 + rotDeg * 0.5;
+      if (rotDeg > 30) {
+        state.sensors.touch.tiltSpeed = Math.min(2.0, rotDeg / 90);
+      }
+    }
+
+    // Fallback: derive tilt from smoothed gravity only if orientation sensors haven't fired recently
+    if (performance.now() - lastOrientEventTime > 550) {
+      const gFromAcc = -Math.atan2(gravBaseX, Math.hypot(gravBaseY, gravBaseZ) || 9.81) * (180 / Math.PI);
+      const bFromAcc = Math.atan2(gravBaseY, Math.hypot(gravBaseX, gravBaseZ) || 9.81) * (180 / Math.PI);
+      applyTiltSample(gFromAcc, bFromAcc);
+    }
+
+    checkSleepPickup(moveG, rotDeg, { x: ax, y: ay, z: az });
+
+    if (moveG > 0.55 || gForce > 0.75) {
+      state.sensors.touch.impact = Math.min(1, Math.max(moveG, gForce));
+      state.affect.fear = Math.min(1, state.affect.fear + 0.07);
+      state.affect.trust = Math.max(0.05, state.affect.trust - 0.03);
+      state.blob.squish = Math.min(1, state.blob.squish + 0.3);
+      vibratePhone([20, 30, 20]);
+      trainReasoningEvent('Guard', 0.9);
+      recordEventMemory('Shake', `Phone shake (${moveG.toFixed(2)}g)`, 3000);
+    } else if (!state.blob.isSleeping && moveG > 0.07 && moveG < 0.32) {
+      state.sensors.touch.stroke = Math.min(1, state.sensors.touch.stroke + 0.12);
+      state.affect.trust = Math.min(1, state.affect.trust + 0.003);
+      state.affect.fear = Math.max(0.02, state.affect.fear - 0.004);
+      recordEventMemory('Cradle', `Gentle cradling sway (${moveG.toFixed(2)}g)`, 9000);
+    }
+  }
+
   function applyTiltSample(rawGamma, rawBeta, skipScreenMap = false) {
     const mapped = skipScreenMap ? { g: rawGamma, b: rawBeta } : mapToScreenAxes(rawGamma, rawBeta);
+    lastMappedGamma = mapped.g;
+    lastMappedBeta = mapped.b;
+    hasOrientationSample = true;
+
     if (!gyroCalibrated) {
       gyroZeroGamma = mapped.g;
       gyroZeroBeta = mapped.b;
@@ -2465,23 +2614,27 @@
     const beta = Math.max(-45, Math.min(45, mapped.b - gyroZeroBeta));
     state.sensors.touch.gamma = gamma;
     state.sensors.touch.beta = beta;
-    const nx = gamma / 45;
-    const ny = beta / 45;
+    let nx = gamma / 45;
+    let ny = beta / 45;
+    if (Math.abs(nx) < 0.025) nx = 0;
+    if (Math.abs(ny) < 0.025) ny = 0;
+
     const dtilt = Math.hypot(nx - state.sensors.touch.prevTiltX, ny - state.sensors.touch.prevTiltY);
     state.sensors.touch.prevTiltX = nx;
     state.sensors.touch.prevTiltY = ny;
-    state.sensors.touch.tiltX = nx;
-    state.sensors.touch.tiltY = ny;
+    state.sensors.touch.tiltX += (nx - state.sensors.touch.tiltX) * 0.28;
+    state.sensors.touch.tiltY += (ny - state.sensors.touch.tiltY) * 0.28;
 
     if (dtilt > 0.14) {
       state.sensors.touch.shakeG = Math.min(2.5, Math.max(state.sensors.touch.shakeG, dtilt * 2.4));
     }
-    if (state.blob.isSleeping && (dtilt > 0.06 || Math.abs(nx) > 0.1 || Math.abs(ny) > 0.1)) {
-      state.blob.isSleeping = false;
-      const el = document.getElementById('thoughtBubble');
-      if (el) el.textContent = "Yawn... You picked up my phone! I'm awake now and feeling rested! ☀️";
-      showToast("Lumi woke up!");
-      vibratePhone(25);
+
+    if (state.blob.isSleeping) {
+      if (skipScreenMap) {
+        if (Math.hypot(nx, ny) > 0.18) wakeUp('pickup');
+      } else {
+        checkSleepPickup(0, dtilt * 450, null);
+      }
     }
 
     if (Math.abs(nx) > 0.45 || Math.abs(ny) > 0.45) {
@@ -2505,14 +2658,22 @@
       if ('GravitySensor' in window) {
         const grav = new window.GravitySensor({ frequency: 30 });
         grav.addEventListener('reading', () => {
-          lastOrientEventTime = performance.now();
-          lastMotionEventTime = performance.now();
-          state.sensors.orientLive = true;
+          const now = performance.now();
+          lastMotionEventTime = now;
           state.sensors.motionLive = true;
           permState.gyro = 'live';
-          const gFromGrav = -((grav.x || 0) / 9.81) * 65;
-          const bFromGrav = ((grav.y || 0) / 9.81) * 65;
-          applyTiltSample(gFromGrav, bFromGrav);
+          gravBaseX = grav.x || 0;
+          gravBaseY = grav.y || 0;
+          gravBaseZ = grav.z || 9.81;
+          gravBaseReady = true;
+          if (now - lastDeviceOrientTime < 450 && now - lastRosEventTime < 450) return;
+          if (now - lastOrientEventTime > 450) {
+            lastOrientEventTime = now;
+            state.sensors.orientLive = true;
+            const gFromGrav = -Math.atan2(gravBaseX, Math.hypot(gravBaseY, gravBaseZ) || 9.81) * (180 / Math.PI);
+            const bFromGrav = Math.atan2(gravBaseY, Math.hypot(gravBaseX, gravBaseZ) || 9.81) * (180 / Math.PI);
+            applyTiltSample(gFromGrav, bFromGrav);
+          }
         });
         grav.addEventListener('error', onSensorError);
         grav.start();
@@ -2523,13 +2684,16 @@
       if ('RelativeOrientationSensor' in window) {
         const ros = new window.RelativeOrientationSensor({ frequency: 30 });
         ros.addEventListener('reading', () => {
+          const now = performance.now();
+          lastRosEventTime = now;
+          if (now - lastDeviceOrientTime < 450) return;
           const [qx, qy, qz, qw] = ros.quaternion || [0, 0, 0, 1];
           const sinr = 2 * (qw * qx + qy * qz);
           const cosr = 1 - 2 * (qx * qx + qy * qy);
           const pitchDeg = Math.atan2(sinr, cosr) * (180 / Math.PI);
           const sinp = 2 * (qw * qy - qz * qx);
           const rollDeg = Math.abs(sinp) >= 1 ? Math.sign(sinp) * 90 : Math.asin(sinp) * (180 / Math.PI);
-          lastOrientEventTime = performance.now();
+          lastOrientEventTime = now;
           state.sensors.orientLive = true;
           permState.gyro = 'live';
           applyTiltSample(rollDeg, pitchDeg);
@@ -2543,14 +2707,15 @@
       if ('AbsoluteOrientationSensor' in window) {
         const aos = new window.AbsoluteOrientationSensor({ frequency: 30 });
         aos.addEventListener('reading', () => {
-          if (performance.now() - lastOrientEventTime < 300) return;
+          const now = performance.now();
+          if (now - lastDeviceOrientTime < 450 || now - lastRosEventTime < 450) return;
           const [qx, qy, qz, qw] = aos.quaternion || [0, 0, 0, 1];
           const sinr = 2 * (qw * qx + qy * qz);
           const cosr = 1 - 2 * (qx * qx + qy * qy);
           const pitchDeg = Math.atan2(sinr, cosr) * (180 / Math.PI);
           const sinp = 2 * (qw * qy - qz * qx);
           const rollDeg = Math.abs(sinp) >= 1 ? Math.sign(sinp) * 90 : Math.asin(sinp) * (180 / Math.PI);
-          lastOrientEventTime = performance.now();
+          lastOrientEventTime = now;
           state.sensors.orientLive = true;
           permState.gyro = 'live';
           applyTiltSample(rollDeg, pitchDeg);
@@ -2564,13 +2729,15 @@
       if ('Gyroscope' in window) {
         const gyro = new window.Gyroscope({ frequency: 30 });
         gyro.addEventListener('reading', () => {
-          lastOrientEventTime = performance.now();
           state.sensors.orientLive = true;
           permState.gyro = 'live';
-          const rotMag = Math.hypot(gyro.x || 0, gyro.y || 0, gyro.z || 0);
-          if (rotMag > 1.2) {
-            state.sensors.touch.shakeG = Math.min(2.5, Math.max(state.sensors.touch.shakeG, rotMag * 0.38));
+          const rotRad = Math.hypot(gyro.x || 0, gyro.y || 0, gyro.z || 0);
+          const rotDeg = rotRad * (180 / Math.PI);
+          rotSpeedDeg = rotSpeedDeg * 0.5 + rotDeg * 0.5;
+          if (rotDeg > 30) {
+            state.sensors.touch.tiltSpeed = Math.min(2.0, rotDeg / 90);
           }
+          checkSleepPickup(0, rotDeg, null);
         });
         gyro.addEventListener('error', onSensorError);
         gyro.start();
@@ -2581,16 +2748,8 @@
       if ('Accelerometer' in window) {
         const acc = new window.Accelerometer({ frequency: 30 });
         acc.addEventListener('reading', () => {
-          lastMotionEventTime = performance.now();
-          state.sensors.motionLive = true;
-          const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-          const gForce = Math.abs(mag - 9.81) / 9.81;
-          state.sensors.touch.shakeG = Math.min(2.5, Math.max(state.sensors.touch.shakeG, gForce));
-          if (performance.now() - lastOrientEventTime > 550) {
-            const gFromAcc = -((acc.x || 0) / 9.81) * 65;
-            const bFromAcc = ((acc.y || 0) / 9.81) * 65;
-            applyTiltSample(gFromAcc, bFromAcc);
-          }
+          if (performance.now() - lastMotionEventTime < 120) return;
+          processAccelerometerSample(acc.x || 0, acc.y || 0, acc.z || 0, null, 0);
         });
         acc.addEventListener('error', onSensorError);
         acc.start();
@@ -2658,7 +2817,10 @@
 
   function handleOrientationEvent(e) {
     if (e.beta === null && e.gamma === null) return;
-    lastOrientEventTime = performance.now();
+    const now = performance.now();
+    if (e.type === 'deviceorientationabsolute' && now - lastDeviceOrientTime < 450) return;
+    if (e.type === 'deviceorientation') lastDeviceOrientTime = now;
+    lastOrientEventTime = now;
     state.sensors.orientLive = true;
     permState.gyro = 'live';
     const sub = document.getElementById('subTouch');
@@ -2672,48 +2834,11 @@
   window.addEventListener('devicemotion', (e) => {
     const a = e.accelerationIncludingGravity;
     if (!a) return;
-    lastMotionEventTime = performance.now();
-    state.sensors.motionLive = true;
-    const mag = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
-    const gForce = Math.abs(mag - 9.81) / 9.81;
-    state.sensors.touch.shakeG = Math.min(2.5, gForce);
-
-    // Fallback: if Samsung/Android WebView doesn't emit deviceorientation, derive tilt from gravity vector + rotationRate!
-    if (performance.now() - lastOrientEventTime > 550) {
-      const gFromAcc = -((a.x || 0) / 9.81) * 65;
-      const bFromAcc = ((a.y || 0) / 9.81) * 65;
-      applyTiltSample(gFromAcc, bFromAcc);
-    }
-
+    let rotDeg = 0;
     if (e.rotationRate) {
-      const rr = Math.hypot(e.rotationRate.alpha || 0, e.rotationRate.beta || 0, e.rotationRate.gamma || 0);
-      if (rr > 35) {
-        state.sensors.touch.tiltSpeed = Math.min(2.0, rr / 90);
-      }
+      rotDeg = Math.hypot(e.rotationRate.alpha || 0, e.rotationRate.beta || 0, e.rotationRate.gamma || 0);
     }
-
-    if (state.blob.isSleeping && gForce > 0.05) {
-      state.blob.isSleeping = false;
-      const el = document.getElementById('thoughtBubble');
-      if (el) el.textContent = "Yawn... You picked up my phone! I'm awake now! ☀️";
-      showToast("Lumi woke up!");
-      vibratePhone(25);
-    }
-
-    if (gForce > 0.65) {
-      state.sensors.touch.impact = Math.min(1, gForce);
-      state.affect.fear = Math.min(1, state.affect.fear + 0.07);
-      state.affect.trust = Math.max(0.05, state.affect.trust - 0.03);
-      state.blob.squish = Math.min(1, state.blob.squish + 0.3);
-      vibratePhone([20, 30, 20]);
-      trainReasoningEvent('Guard', 0.9);
-      recordEventMemory('Shake', `Phone shake (${gForce.toFixed(2)}g)`, 3000);
-    } else if (gForce > 0.08 && gForce < 0.35) {
-      state.sensors.touch.stroke = Math.min(1, state.sensors.touch.stroke + 0.12);
-      state.affect.trust = Math.min(1, state.affect.trust + 0.003);
-      state.affect.fear = Math.max(0.02, state.affect.fear - 0.004);
-      recordEventMemory('Cradle', `Gentle cradling sway (${gForce.toFixed(2)}g)`, 9000);
-    }
+    processAccelerometerSample(a.x || 0, a.y || 0, a.z || 0, e.acceleration, rotDeg);
   });
 
   function sampleLiveSensors() {
@@ -3254,22 +3379,33 @@
     state.affect.morale = Math.max(0.05, Math.min(1, state.affect.morale + (positiveStim - threatStim * 0.5 - 0.002) * dt));
     state.affect.trust = Math.max(0.05, Math.min(1, state.affect.trust + (s.touch.stroke * 0.035 - s.touch.impact * 0.06 - s.hearing.spike * 0.025) * dt));
 
-    // Needs dynamics
+    // Needs dynamics & phone-down rest/sleep cycle
+    const isCurrentlyStill = (s.touch.moveG || 0) < 0.045 && s.touch.shakeG < 0.06 && rotSpeedDeg < 14 && s.touch.tiltSpeed < 0.18;
+    if (isCurrentlyStill && (s.motionLive || s.orientLive)) {
+      phoneStillSeconds += dt;
+    } else {
+      phoneStillSeconds = Math.max(0, phoneStillSeconds - dt * 2.5);
+    }
+    s.touch.moveG = (s.touch.moveG || 0) * Math.pow(0.15, dt);
+    rotSpeedDeg *= Math.pow(0.12, dt);
+
     const activeLoad = state.masterArousal * 0.002 + (s.touch.impact + s.touch.shakeG * 0.4) * 0.004;
     state.needs.energy = Math.max(0.05, Math.min(1, state.needs.energy - (0.0022 + activeLoad) * dt));
     if (state.blob.isSleeping) {
-      state.needs.rest = Math.min(1, state.needs.rest + 0.08 * dt);
-      state.needs.energy = Math.min(1, state.needs.energy + 0.02 * dt);
-      if (state.needs.rest >= 0.94) {
-        state.blob.isSleeping = false;
-        showToast("Lumi finished resting and woke up refreshed!");
-      }
+      state.needs.rest = Math.min(1, state.needs.rest + 0.035 * dt);
+      state.needs.energy = Math.min(1, state.needs.energy + 0.015 * dt);
     } else {
       state.needs.rest = Math.max(0.05, Math.min(1, state.needs.rest - (0.0018 + activeLoad * 0.8) * dt + (s.touch.stroke > 0.25 ? 0.005 * dt : 0)));
-      if (state.needs.rest < 0.38 && (s.motionLive || s.orientLive) && s.touch.shakeG < 0.035 && s.sight.motion < 0.06) {
-        state.blob.isSleeping = true;
-        const el = document.getElementById('thoughtBubble');
-        if (el) el.textContent = "Zzz... Resting peacefully. Put phone down to rest, pick up your phone to wake me up! 💤";
+      if (state.needs.rest < 0.45 && (s.motionLive || s.orientLive)) {
+        if (((isPhoneFlat() && phoneStillSeconds >= 0.9) || phoneStillSeconds >= 2.2) && s.sight.motion < 0.12) {
+          enterSleep('phone_down');
+        } else if (!sleepHintShown) {
+          sleepHintShown = true;
+          const el = document.getElementById('thoughtBubble');
+          if (el) el.textContent = "I'm feeling sleepy... Put your phone down so I can rest! 😴";
+        }
+      } else if (state.needs.rest >= 0.55) {
+        sleepHintShown = false;
       }
     }
     state.needs.affection = Math.max(0.05, Math.min(1, state.needs.affection - 0.0018 * dt + (s.touch.stroke * 0.03 + s.hearing.voiceRec * 0.015) * dt));
@@ -3694,6 +3830,9 @@
   function handleUserMessage(text) {
     const clean = text.trim();
     if (!clean) return;
+    if (state.blob.isSleeping) {
+      wakeUp('chat');
+    }
     const snap = captureSensorySnapshot();
     addMessage('user', clean, `Senses recorded: ${formatSenseSummary(snap)} | M:${snap.morale}% T:${snap.trust}% F:${snap.fear}%`);
 
@@ -3738,6 +3877,14 @@
     if (b.pointerDown) return;
 
     const cx = w / 2, cy = h / 2;
+    if (b.isSleeping) {
+      b.targetX = cx;
+      b.targetY = cy + 6;
+      b.lookX *= 0.9;
+      b.lookY *= 0.9;
+      return;
+    }
+
     const tiltOffsetX = state.sensors.touch.tiltX * (w * 0.25);
     const tiltOffsetY = state.sensors.touch.tiltY * (h * 0.22);
     state.autonomousWanderAngle += dt * (state.intent === 'Play' ? 2.4 : 0.7);
@@ -3778,13 +3925,13 @@
 
     const b = state.blob;
     const baseR = Math.min(w, h) * 0.235;
-    const breathSpeed = state.affect.fear > 0.5 ? 0.005 : 0.0028;
-    const breath = Math.sin(time * breathSpeed) * 4 + state.sensors.hearing.beatPhase * 7;
+    const breathSpeed = b.isSleeping ? 0.0014 : state.affect.fear > 0.5 ? 0.005 : 0.0028;
+    const breath = Math.sin(time * breathSpeed) * (b.isSleeping ? 5 : 4) + (b.isSleeping ? 0 : state.sensors.hearing.beatPhase * 7);
     const r = baseR + breath - state.affect.fear * 8;
 
-    const tiltForceX = state.sensors.touch.tiltX * 1.8;
-    const tiltForceY = state.sensors.touch.tiltY * 1.5;
-    const hasTilt = Math.abs(state.sensors.touch.tiltX) > 0.06 || Math.abs(state.sensors.touch.tiltY) > 0.06;
+    const tiltForceX = b.isSleeping ? 0 : state.sensors.touch.tiltX * 1.8;
+    const tiltForceY = b.isSleeping ? 0 : state.sensors.touch.tiltY * 1.5;
+    const hasTilt = !b.isSleeping && (Math.abs(state.sensors.touch.tiltX) > 0.06 || Math.abs(state.sensors.touch.tiltY) > 0.06);
     const spring = hasTilt ? 0.022 : 0.045;
     b.vx += (b.targetX - b.x) * spring + tiltForceX;
     b.vy += (b.targetY - b.y) * spring + tiltForceY;
@@ -3811,9 +3958,13 @@
 
     const drawY = b.y - b.danceBounce * 11;
     b.squish *= 0.88;
+    if (b.isSleeping && Math.random() < 0.015) {
+      spawnParticles(b.x + r * 0.45, drawY - r * 0.65, '#7dd3fc', 1, '💤');
+    }
 
     const mNow = state.affect.mood;
-    const targetHue = state.affect.fear > 0.48 || mNow === 'Startled' ? 348 :
+    const targetHue = mNow === 'Sleeping' ? 222 :
+                      state.affect.fear > 0.48 || mNow === 'Startled' ? 348 :
                       mNow === 'Anxious' ? 18 :
                       mNow === 'Inspired' ? 168 :
                       mNow === 'Nostalgic' || mNow === 'Reflective' ? 272 :
@@ -3964,37 +4115,38 @@
       ctx.stroke();
 
       // Eye
-      ctx.scale(1, eyeScaleY);
       if (b.isSleeping) {
         ctx.strokeStyle = '#0e131a';
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.moveTo(-eyeR, 0);
-        ctx.lineTo(eyeR, 0);
-        ctx.stroke();
-      } else if (isLove && b.blink < 0.3) {
-        // Happy affectionate ^ ^ eyes
-        ctx.strokeStyle = '#0e131a';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.arc(0, 2, eyeR * 0.85, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(0, -1, eyeR * 0.85, Math.PI * 0.15, Math.PI * 0.85);
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#0e131a';
-        ctx.beginPath();
-        ctx.arc(0, 0, eyeR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Catchlights (smaller constricted pupil feel when scared, starry double sparkle when joyful)
-        const hlR = isScared ? Math.max(1.4, eyeR * 0.24) : Math.max(2.2, eyeR * 0.38);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-2 + b.lookX * 2, -2 + b.lookY * 2, hlR, 0, Math.PI * 2);
-        ctx.fill();
-        if (isJoy || mood === 'Curious') {
+        ctx.scale(1, eyeScaleY);
+        if (isLove && b.blink < 0.3) {
+          // Happy affectionate ^ ^ eyes
+          ctx.strokeStyle = '#0e131a';
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.arc(eyeR * 0.3, eyeR * 0.3, hlR * 0.5, 0, Math.PI * 2);
+          ctx.arc(0, 2, eyeR * 0.85, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#0e131a';
+          ctx.beginPath();
+          ctx.arc(0, 0, eyeR, 0, Math.PI * 2);
           ctx.fill();
+
+          // Catchlights (smaller constricted pupil feel when scared, starry double sparkle when joyful)
+          const hlR = isScared ? Math.max(1.4, eyeR * 0.24) : Math.max(2.2, eyeR * 0.38);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-2 + b.lookX * 2, -2 + b.lookY * 2, hlR, 0, Math.PI * 2);
+          ctx.fill();
+          if (isJoy || mood === 'Curious') {
+            ctx.beginPath();
+            ctx.arc(eyeR * 0.3, eyeR * 0.3, hlR * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -4008,7 +4160,11 @@
     const mouthY = drawY + r * 0.20 + b.lookY * 4;
     const mx = b.x + eyeXOffset;
 
-    if (isScared) {
+    if (b.isSleeping) {
+      ctx.beginPath();
+      ctx.arc(mx, mouthY + 1, 3.2, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (isScared) {
       // Surprised / scared O mouth
       ctx.beginPath();
       ctx.ellipse(mx, mouthY + 2, 5.5 + state.affect.fear * 3, 7 + state.affect.fear * 3, 0, 0, Math.PI * 2);
@@ -4599,11 +4755,7 @@
 
   canvas.addEventListener('pointerdown', (e) => {
     if (state.blob.isSleeping) {
-      state.blob.isSleeping = false;
-      const el = document.getElementById('thoughtBubble');
-      if (el) el.textContent = "Yawn... Good morning! You touched me and woke me up! ☀️";
-      showToast("Lumi woke up!");
-      vibratePhone(25);
+      wakeUp('tap');
       return;
     }
     const rect = canvas.getBoundingClientRect();
@@ -5000,19 +5152,20 @@
   });
 
   document.getElementById('btnRestNap').addEventListener('click', () => {
-    state.blob.isSleeping = true;
-    state.needs.rest = Math.min(1, state.needs.rest + 0.30);
+    if (state.blob.isSleeping) {
+      wakeUp('tap');
+      return;
+    }
+    state.needs.rest = Math.min(1, state.needs.rest + 0.15);
     state.affect.fear = Math.max(0.02, state.affect.fear - 0.15);
     state.affect.happiness = Math.min(1, state.affect.happiness + 0.08);
     state.affect.relationship = Math.min(1, state.affect.relationship + 0.02);
     trainReasoningEvent('Calm Down', 1.1);
-    spawnParticles(state.blob.x, state.blob.y, '#38bdf8', 8);
+    spawnParticles(state.blob.x, state.blob.y, '#38bdf8', 8, '💤');
     playTone(360, 0.18);
     registerHelper('Rest');
-    recordEventMemory('Care', 'Lumi took a nap and rested peacefully', 2000);
-    showToast('Lumi is resting (tap anywhere to wake up)!');
-    const el = document.getElementById('thoughtBubble');
-    if (el) el.textContent = "Zzz... Taking a nice nap. Tap my body to wake me up! 💤";
+    enterSleep('nap_btn');
+    showToast('Lumi is resting — pick up your phone or tap Lumi to wake up!');
   });
 
   document.getElementById('rewardActionBtn').addEventListener('click', () => {
@@ -5275,15 +5428,18 @@
     }
     if (state.ageSeconds - state.lastThoughtTime > 20) {
       state.lastThoughtTime = state.ageSeconds;
-      const audioRec = recognizeAudio();
-      const thoughts = [
-        `Feeling ${state.affect.mood.toLowerCase()} today — Happiness ${Math.round(state.affect.happiness * 100)}% · Trust ${Math.round(state.affect.trust * 100)}%`,
-        `Life is full of moments: ${state.memories.length} memories saved and ${state.observedPatterns.length} patterns observed.`,
-        `I'm noticing ${recognizeVisual().label} around me while my mind feels ${state.affect.mood.toLowerCase()}.`,
-        `My bond with you is ${getRelationshipTier(state.affect.relationship)} (${Math.round(state.affect.relationship * 100)}%) — talk to me anytime!`,
-        `Energy ${Math.round(state.needs.energy * 100)}% · Rest ${Math.round(state.needs.rest * 100)}% · Affection ${Math.round(state.needs.affection * 100)}%`
-      ];
-      document.getElementById('thoughtBubble').textContent = thoughts[Math.floor(Math.random() * thoughts.length)];
+      if (state.blob.isSleeping) {
+        document.getElementById('thoughtBubble').textContent = `Zzz... Resting peacefully (Rest ${Math.round(state.needs.rest * 100)}%). Pick up your phone or tap me to wake up! 💤`;
+      } else {
+        const thoughts = [
+          `Feeling ${state.affect.mood.toLowerCase()} today — Happiness ${Math.round(state.affect.happiness * 100)}% · Trust ${Math.round(state.affect.trust * 100)}%`,
+          `Life is full of moments: ${state.memories.length} memories saved and ${state.observedPatterns.length} patterns observed.`,
+          `I'm noticing ${recognizeVisual().label} around me while my mind feels ${state.affect.mood.toLowerCase()}.`,
+          `My bond with you is ${getRelationshipTier(state.affect.relationship)} (${Math.round(state.affect.relationship * 100)}%) — talk to me anytime!`,
+          `Energy ${Math.round(state.needs.energy * 100)}% · Rest ${Math.round(state.needs.rest * 100)}% · Affection ${Math.round(state.needs.affection * 100)}%`
+        ];
+        document.getElementById('thoughtBubble').textContent = thoughts[Math.floor(Math.random() * thoughts.length)];
+      }
     }
 
     requestAnimationFrame(loop);
