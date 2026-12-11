@@ -1,0 +1,6 @@
+{
+  "name": "Lumi — Sentient Blob",
+  "description": "A sentient 3-sense mobile neural organism with interactive blob house, neural nets, camera, microphone, and motion sensors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
