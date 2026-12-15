@@ -3,42 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Sentient Blob — 3-Sense Mobile Neural Organism</title>
+<title>Lumi — Living Neural Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e131a;
-    --surface: #151c26;
-    --surface-2: #1c2533;
-    --border: #273345;
-    --text: #e4ebf5;
-    --muted: #8b9bb0;
+    --bg: #090d14;
+    --surface: #121926;
+    --surface-2: #192233;
+    --glass: rgba(18, 25, 38, 0.78);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #eef4fc;
+    --muted: #8ea0b8;
     --teal: #5eead4;
     --indigo: #818cf8;
-    --amber: #f59e0b;
+    --amber: #fbbf24;
     --rose: #fb7185;
     --emerald: #34d399;
     --sky: #38bdf8;
     --violet: #c084fc;
-    --radius: 14px;
+    --radius: 16px;
     --font-scale: 1;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-  html {
-    font-size: calc(15px * var(--font-scale));
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.45;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+
+  html {
+    font-size: calc(15px * var(--font-scale));
   }
 
   body {
-    margin: 0;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    height: 100dvh;
+    width: 100%;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   button, input {
@@ -47,58 +60,105 @@
     color: inherit;
   }
 
+  input {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
   button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--teal);
     outline-offset: 2px;
   }
 
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== COMPACT GAME TOP BAR ===== */
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
+    flex-shrink: 0;
+    z-index: 40;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 16px;
-    background: rgba(14, 19, 26, 0.92);
-    backdrop-filter: blur(10px);
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(9, 13, 20, 0.88);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     min-width: 0;
+    flex: 1;
   }
 
   .brand-dot {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: var(--teal);
-    box-shadow: 0 0 12px rgba(94, 234, 212, 0.55);
+    box-shadow: 0 0 14px rgba(94, 234, 212, 0.65);
     flex-shrink: 0;
     transition: background 0.3s, box-shadow 0.3s;
   }
 
+  .brand-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
   .brand-title {
+    font-weight: 800;
+    font-size: 0.96rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .level-text {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
     font-weight: 600;
-    font-size: 1rem;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  .stage-pill {
+    font-size: 0.72rem;
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .stage-pill {
-    font-size: 0.75rem;
-    padding: 3px 9px;
+  .xp-track {
+    width: 118px;
+    max-width: 42vw;
+    height: 4px;
     border-radius: 999px;
-    background: rgba(129, 140, 248, 0.14);
-    border: 1px solid rgba(129, 140, 248, 0.35);
-    color: #c7d2fe;
-    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 18%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--amber), var(--teal));
+    transition: width 0.35s ease;
   }
 
   .top-actions {
@@ -112,57 +172,274 @@
     min-width: 40px;
     min-height: 40px;
     padding: 0 9px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    font-size: 0.82rem;
+    transition: transform 0.14s ease, background 0.15s, border-color 0.15s;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .icon-btn:hover { background: var(--surface-2); border-color: #3a4a63; }
-  .icon-btn.active { background: rgba(94, 234, 212, 0.14); border-color: var(--teal); color: var(--teal); }
+  .icon-btn.square {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    position: relative;
+  }
 
-  .workspace {
+  .icon-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active { background: rgba(94, 234, 212, 0.14); border-color: rgba(94, 234, 212, 0.55); color: var(--teal); }
+
+  .perm-dot-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+
+  /* ===== MAIN GAME SHELL ===== */
+  .game-shell {
     flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: 1.12fr 0.88fr;
-    gap: 14px;
-    padding: 14px 16px 20px;
-    max-width: 1480px;
-    width: 100%;
-    margin: 0 auto;
+    grid-template-columns: 1fr;
+    position: relative;
+    overflow: hidden;
   }
 
-  @media (max-width: 980px) {
-    .workspace { grid-template-columns: 1fr; padding: 10px 12px 18px; }
+  @media (min-width: 1024px) {
+    .game-shell {
+      grid-template-columns: 1.38fr 0.62fr;
+    }
   }
 
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+  /* ===== FULL-SCREEN BIG BLOB ARENA ===== */
+  .arena-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    background: radial-gradient(circle at 50% 46%, #162134 0%, #0c121d 55%, #070a10 100%);
     overflow: hidden;
   }
 
+  /* Compact slim game vitals strip at top of arena */
+  .vitals-bar {
+    flex-shrink: 0;
+    z-index: 14;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+    padding: 7px 10px 5px;
+    background: linear-gradient(180deg, rgba(9, 13, 20, 0.78) 0%, rgba(9, 13, 20, 0) 100%);
+  }
+
+  .affect-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.64rem;
+    min-width: 0;
+  }
+
+  .affect-mini-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .affect-mini-head strong {
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.62rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .affect-mini-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .affect-mini-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .affect-mini.critical .affect-mini-head span,
+  .affect-mini.critical .affect-mini-head strong {
+    color: var(--rose);
+  }
+
+  .affect-mini.critical .affect-mini-bar > span {
+    animation: needPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes needPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .sim-wallet {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--emerald);
+    white-space: nowrap;
+  }
+
+  .arena-moodlet-row {
+    flex-shrink: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 2px 10px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .arena-moodlet-row::-webkit-scrollbar { display: none; }
+
+  .moodlet-btn {
+    border: 1px solid var(--border);
+    background: rgba(18, 25, 38, 0.76);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, border-color 0.15s;
+  }
+
+  .moodlet-btn:active { transform: scale(0.95); }
+  .moodlet-btn .m-wt { font-family: "JetBrains Mono", monospace; font-size: 0.64rem; opacity: 0.85; }
+  .moodlet-btn.emo-pos { border-color: rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+  .moodlet-btn.emo-play { border-color: rgba(192, 132, 252, 0.45); color: #e9d5ff; }
+  .moodlet-btn.emo-energy { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+  .moodlet-btn.emo-neg { border-color: rgba(251, 113, 133, 0.52); color: #fecdd3; background: rgba(66, 18, 30, 0.68); }
+  .moodlet-btn.emo-warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; background: rgba(58, 38, 12, 0.62); }
+
+  .sim-action-prog {
+    display: inline-block;
+    width: 34px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+  .sim-action-prog > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--teal);
+    transition: width 0.2s linear;
+  }
+
+  .sim-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .sim-whim-card {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+
+  .sim-whim-card:hover { border-color: var(--teal); }
+  .sim-whim-card:active { transform: scale(0.98); }
+
+  .sim-moodlet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(11, 16, 24, 0.55);
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    font-size: 0.76rem;
+  }
+
+  .sim-trait-line {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .sim-trait-line strong { color: var(--text); }
+
+  /* Quiet unboxed game status line */
+  .status-line {
+    flex-shrink: 0;
+    z-index: 14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 1px 12px 4px;
+    font-size: 0.73rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .status-line strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .status-sep {
+    opacity: 0.45;
+  }
+
+  /* Center Blob Canvas Viewport */
   .stage-wrap {
     position: relative;
-    height: 365px;
-    background: radial-gradient(circle at 50% 45%, #192434 0%, #0e131a 78%);
-    border-bottom: 1px solid var(--border);
+    flex: 1;
+    min-height: 0;
+    width: 100%;
     overflow: hidden;
     touch-action: none;
-  }
-
-  @media (max-width: 600px) {
-    .stage-wrap { height: 305px; }
   }
 
   #blobCanvas {
@@ -174,177 +451,403 @@
 
   #blobCanvas:active { cursor: grabbing; }
 
-  .stage-hud {
+  /* ===== PERIMETER ICON MENUS AROUND THE BLOB ===== */
+  .orb-wing {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
+    top: 47%;
+    transform: translateY(-50%);
+    z-index: 18;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    pointer-events: none;
+    flex-direction: column;
     gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .hud-chip {
-    background: rgba(14, 19, 26, 0.82);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 0.74rem;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .hud-chip strong { color: var(--text); font-weight: 600; }
-
-  .stage-thought {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: center;
     pointer-events: none;
   }
 
-  .thought-bubble {
-    background: rgba(21, 28, 38, 0.9);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(94, 234, 212, 0.28);
-    border-radius: 12px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
+  .orb-wing.left { left: 8px; align-items: flex-start; }
+  .orb-wing.right { right: 8px; align-items: flex-end; }
+
+  @media (min-width: 600px) {
+    .orb-wing.left { left: 16px; gap: 11px; }
+    .orb-wing.right { right: 16px; gap: 11px; }
+  }
+
+  .orb-btn {
+    pointer-events: auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--glass);
+    backdrop-filter: blur(12px);
     color: var(--text);
-    max-width: 94%;
-    text-align: center;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    padding: 0;
   }
 
-  .affect-strip {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    padding: 9px 12px;
-    background: rgba(14, 19, 26, 0.75);
-    border-bottom: 1px solid var(--border);
-  }
-  @media (max-width: 640px) {
-    .affect-strip {
-      grid-template-columns: repeat(3, 1fr);
+  @media (min-width: 600px) {
+    .orb-btn {
+      width: 56px;
+      height: 56px;
+      gap: 2px;
     }
   }
 
-  .affect-mini {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 0.72rem;
+  .orb-btn:hover {
+    transform: scale(1.06);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(25, 34, 51, 0.92);
   }
 
-  .affect-mini-head {
-    display: flex;
-    justify-content: space-between;
+  .orb-btn:active {
+    transform: scale(0.91);
+  }
+
+  .orb-btn .orb-lbl {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     color: var(--muted);
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .affect-mini-head strong { color: var(--text); }
-
-  .affect-mini-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
+  .orb-btn .sense-sub {
+    display: none;
   }
 
-  .affect-mini-bar > span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.25s ease;
+  .orb-btn.live,
+  .orb-btn.active {
+    border-color: var(--teal);
+    background: rgba(20, 48, 54, 0.88);
+    box-shadow: 0 0 18px rgba(94, 234, 212, 0.26), 0 6px 18px rgba(0, 0, 0, 0.35);
   }
 
-  .sensor-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+  .orb-btn.live .orb-lbl,
+  .orb-btn.active .orb-lbl {
+    color: var(--teal);
   }
 
-  .sense-btn {
-    min-height: 54px;
-    padding: 8px 6px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, transform 0.1s;
-    position: relative;
+  .orb-btn.accent-sky.live,
+  .orb-btn.accent-sky.active {
+    border-color: var(--sky);
+    background: rgba(16, 42, 62, 0.88);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
   }
 
-  .sense-btn:active { transform: scale(0.97); }
-  .sense-btn.live { border-color: var(--teal); background: rgba(94, 234, 212, 0.09); }
-  .sense-btn .sense-name { font-size: 0.78rem; font-weight: 600; }
-  .sense-btn .sense-sub { font-size: 0.67rem; color: var(--muted); }
+  .orb-btn.accent-sky.live .orb-lbl,
+  .orb-btn.accent-sky.active .orb-lbl { color: var(--sky); }
 
-  .sense-meter {
+  .orb-btn.accent-indigo.live,
+  .orb-btn.accent-indigo.active {
+    border-color: var(--indigo);
+    background: rgba(28, 32, 66, 0.88);
+    box-shadow: 0 0 18px rgba(129, 140, 248, 0.28);
+  }
+
+  .orb-btn.accent-indigo.live .orb-lbl,
+  .orb-btn.accent-indigo.active .orb-lbl { color: var(--indigo); }
+
+  .orb-btn.accent-amber:hover { border-color: rgba(251, 191, 36, 0.65); }
+  .orb-btn.accent-rose:hover { border-color: rgba(251, 113, 133, 0.65); }
+  .orb-btn.accent-violet:hover { border-color: rgba(192, 132, 252, 0.65); }
+
+  .orb-meter {
     position: absolute;
-    bottom: 0;
-    left: 6px;
-    right: 6px;
+    bottom: 4px;
+    left: 11px;
+    right: 11px;
     height: 3px;
-    border-radius: 3px;
-    background: rgba(255,255,255,0.06);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
     overflow: hidden;
   }
 
-  .sense-meter > span {
+  .orb-meter > span {
     display: block;
     height: 100%;
     width: 0%;
     transition: width 0.12s linear;
   }
 
-  .stim-tray {
-    padding: 10px 12px;
+  /* Thought bubble perched cleanly above the bottom icon dock */
+  .stage-thought {
+    position: absolute;
+    bottom: 84px;
+    left: 14px;
+    right: 14px;
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 16;
+  }
+
+  .thought-bubble {
+    background: rgba(13, 19, 30, 0.84);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(94, 234, 212, 0.24);
+    border-radius: 14px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--text);
+    max-width: 92%;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ===== BOTTOM ICON DOCK AROUND BLOB ===== */
+  .bottom-dock {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 24;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(21, 28, 38, 0.6);
-  }
-
-  .tray-label {
-    font-size: 0.74rem;
-    color: var(--muted);
-    margin-right: 4px;
-  }
-
-  .pill-btn {
-    min-height: 34px;
-    padding: 5px 11px;
+    justify-content: center;
+    gap: 10px;
+    padding: 7px 12px;
     border-radius: 999px;
+    background: rgba(14, 20, 32, 0.86);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    max-width: calc(100% - 16px);
+  }
+
+  .dock-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s, color 0.16s, border-color 0.16s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .dock-btn span {
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .dock-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+  }
+
+  .dock-btn:active { transform: scale(0.91); }
+
+  .dock-btn.active {
+    background: rgba(94, 234, 212, 0.16);
+    border-color: rgba(94, 234, 212, 0.55);
+    color: var(--teal);
+    box-shadow: 0 0 16px rgba(94, 234, 212, 0.22);
+  }
+
+  /* ===== SLIDE-UP DRAWER (MOBILE) / SIDE PANEL (DESKTOP) ===== */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(4, 7, 13, 0.62);
+    backdrop-filter: blur(4px);
+  }
+
+  .drawer-backdrop.open { display: block; }
+
+  .drawer-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (max-width: 1023px) {
+    .drawer-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      height: 76dvh;
+      max-height: 76dvh;
+      border-left: none;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+      transform: translateY(105%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drawer-panel.open {
+      transform: translateY(0);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .drawer-backdrop { display: none !important; }
+    .drawer-handle { display: none !important; }
+    .drawer-close-btn { display: none !important; }
+  }
+
+  .drawer-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 9px auto 2px;
+    flex-shrink: 0;
+  }
+
+  .drawer-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18, 25, 38, 0.94);
+  }
+
+  .drawer-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .drawer-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .tabs-bar {
+    flex-shrink: 0;
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 19, 30, 0.72);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-height: 42px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+    background: rgba(94, 234, 212, 0.05);
+  }
+
+  .tab-body {
+    flex: 1;
+    min-height: 0;
+    padding: 14px;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-body.active { display: flex; }
+
+  /* ===== TOYS / STIMULI ICON GRID ===== */
+  .toy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (min-width: 420px) {
+    .toy-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .toy-btn {
+    min-height: 76px;
+    padding: 10px 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.14s, border-color 0.16s, background 0.16s;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .toy-btn:hover { border-color: var(--indigo); background: rgba(129, 140, 248, 0.12); }
+  .toy-btn:active { transform: scale(0.94); }
+  .toy-btn.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
+
+  /* ===== EXISTING SHARED COMPONENT STYLES ===== */
+  .pill-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     font-size: 0.76rem;
+    font-weight: 600;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
   }
 
   .pill-btn:hover { border-color: var(--indigo); background: rgba(129, 140, 248, 0.12); }
-  .pill-btn:active { transform: scale(0.97); }
+  .pill-btn:active { transform: scale(0.96); }
   .pill-btn.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
   .pill-btn.reward { border-color: rgba(52, 211, 153, 0.5); color: var(--emerald); }
   .pill-btn.reward:hover { background: rgba(52, 211, 153, 0.14); }
@@ -355,25 +858,27 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    min-height: 210px;
+    min-height: 0;
   }
 
   .convo-log {
     flex: 1;
-    max-height: 215px;
+    min-height: 160px;
     overflow-y: auto;
-    padding: 12px;
+    padding: 4px 2px 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
   .msg {
-    max-width: 86%;
-    padding: 8px 12px;
-    border-radius: 12px;
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 14px;
     font-size: 0.85rem;
-    line-height: 1.4;
+    line-height: 1.42;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .msg.blob {
@@ -392,104 +897,71 @@
 
   .msg-meta {
     display: block;
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     color: var(--muted);
-    margin-top: 3px;
+    margin-top: 4px;
   }
 
   .starter-row {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding: 0 12px 8px;
+    padding: 6px 0 8px;
+    flex-shrink: 0;
   }
 
   .starter-chip {
     flex-shrink: 0;
     min-height: 34px;
     padding: 5px 11px;
-    border-radius: 999px;
+    border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface-2);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: #cbd5e1;
     cursor: pointer;
+    white-space: nowrap;
   }
 
   .starter-chip:hover { border-color: var(--teal); color: var(--teal); }
 
   .convo-input-row {
     display: flex;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 7px;
+    padding-top: 8px;
     border-top: 1px solid var(--border);
-    background: var(--surface);
+    flex-shrink: 0;
   }
 
   .text-input {
     flex: 1;
+    min-width: 0;
     min-height: 44px;
     padding: 8px 12px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text);
   }
 
   .send-btn {
-    min-width: 68px;
+    min-width: 64px;
     min-height: 44px;
     padding: 0 14px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid rgba(94, 234, 212, 0.45);
     background: rgba(94, 234, 212, 0.15);
     color: var(--teal);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
   }
 
   .send-btn:hover { background: rgba(94, 234, 212, 0.24); }
 
-  .tabs-bar {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
-  }
-
-  .tab-btn {
-    flex: 1;
-    min-height: 46px;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-weight: 600;
-    font-size: 0.84rem;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
-  }
-
-  .tab-btn.active {
-    color: var(--teal);
-    border-bottom-color: var(--teal);
-    background: rgba(94, 234, 212, 0.05);
-  }
-
-  .tab-body {
-    padding: 14px;
-    overflow-y: auto;
-    max-height: 820px;
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .tab-body.active { display: flex; }
-
   .card {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 12px;
   }
 
@@ -502,8 +974,8 @@
   }
 
   .card-title {
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.86rem;
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -511,10 +983,9 @@
 
   .badge {
     font-size: 0.7rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
     color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .net-grid {
@@ -527,8 +998,8 @@
     width: 100%;
     height: 126px;
     display: block;
-    background: rgba(14, 19, 26, 0.55);
-    border-radius: 8px;
+    background: rgba(9, 13, 20, 0.65);
+    border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
@@ -538,10 +1009,11 @@
   .net-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px 12px;
     margin-top: 8px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .net-stats span strong { color: var(--text); }
@@ -554,10 +1026,10 @@
   }
 
   .node-chip {
-    font-size: 0.72rem;
-    padding: 3px 8px;
+    font-size: 0.71rem;
+    padding: 4px 8px;
     border-radius: 8px;
-    background: rgba(14, 19, 26, 0.65);
+    background: rgba(9, 13, 20, 0.65);
     border: 1px solid rgba(192, 132, 252, 0.25);
     color: #e9d5ff;
     display: inline-flex;
@@ -573,66 +1045,47 @@
 
   .vision-grid {
     display: grid;
-    grid-template-columns: 168px 1fr;
-    gap: 12px;
+    grid-template-columns: 148px 1fr;
+    gap: 10px;
     align-items: start;
   }
-  @media (max-width: 520px) {
+
+  @media (max-width: 480px) {
     .vision-grid { grid-template-columns: 1fr; }
   }
+
   .vision-canvas {
     width: 100%;
-    height: 118px;
+    height: 112px;
     display: block;
-    border-radius: 9px;
-    background: #0b1016;
+    border-radius: 10px;
+    background: #080c13;
     border: 1px solid rgba(94, 234, 212, 0.25);
   }
+
   .vision-rec-title {
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.86rem;
+    font-weight: 700;
     color: var(--teal);
     margin-bottom: 4px;
   }
+
   .vision-rec-how {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--muted);
     margin-bottom: 8px;
     line-height: 1.38;
   }
+
   .vision-teach-row {
     display: flex;
     gap: 6px;
     margin-top: 10px;
   }
-  .memory-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 260px;
-    overflow-y: auto;
-  }
-  .memory-item {
-    background: rgba(14, 19, 26, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 9px;
-    padding: 8px 10px;
-    font-size: 0.78rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .memory-tag {
-    font-size: 0.68rem;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(94, 234, 212, 0.12);
-    color: var(--teal);
-    flex-shrink: 0;
-  }
+
   .vision-teach-row input {
     flex: 1;
+    min-width: 0;
     min-height: 38px;
     padding: 6px 10px;
     border-radius: 8px;
@@ -640,6 +1093,34 @@
     background: var(--bg);
     font-size: 0.78rem;
   }
+
+  .memory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .memory-item {
+    background: rgba(9, 13, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .memory-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+
   .support-matrix {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -647,19 +1128,20 @@
     font-size: 0.74rem;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 440px) {
     .support-matrix { grid-template-columns: 1fr; }
   }
 
   .support-item {
-    background: rgba(14, 19, 26, 0.5);
+    background: rgba(9, 13, 20, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 6px 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
+    font-variant-numeric: tabular-nums;
   }
 
   .bar-row {
@@ -676,9 +1158,10 @@
     justify-content: space-between;
     font-size: 0.76rem;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  .bar-label strong { color: var(--text); font-weight: 500; }
+  .bar-label strong { color: var(--text); font-weight: 600; }
 
   .bar-track {
     height: 7px;
@@ -694,11 +1177,11 @@
   }
 
   .reason-box {
-    background: rgba(14, 19, 26, 0.65);
+    background: rgba(9, 13, 20, 0.65);
     border: 1px solid rgba(129, 140, 248, 0.28);
     border-radius: 10px;
     padding: 10px;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: #dbeafe;
   }
 
@@ -715,25 +1198,28 @@
 
   .toast {
     position: fixed;
-    bottom: 18px;
+    top: 60px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--surface-2);
+    background: rgba(18, 25, 38, 0.94);
     border: 1px solid var(--teal);
     color: var(--text);
-    padding: 8px 16px;
+    padding: 7px 15px;
     border-radius: 999px;
-    font-size: 0.82rem;
-    z-index: 60;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    font-size: 0.78rem;
+    font-weight: 600;
+    z-index: 90;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
+    max-width: 90vw;
+    text-align: center;
   }
 
   .toast.show { opacity: 1; }
 
-  /* Permissions Button & Modal (Samsung A57 / Android Friendly) */
+  /* Permissions Button & Modal */
   .perm-dot {
     width: 8px; height: 8px; border-radius: 50%;
     background: #f59e0b; display: inline-block;
@@ -753,36 +1239,36 @@
   .perm-modal {
     width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
     background: #0f172a; border: 1px solid rgba(94, 234, 212, 0.25);
-    border-radius: 16px; padding: 16px; color: #e2e8f0;
+    border-radius: 18px; padding: 16px; color: #e2e8f0;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
   }
   .perm-modal-head {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 10px;
   }
-  .perm-modal-head h3 { margin: 0; font-size: 1.02rem; color: #f8fafc; }
+  .perm-modal-head h3 { margin: 0; font-size: 1rem; color: #f8fafc; }
   .perm-close-btn {
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-    color: #cbd5e1; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.85rem;
+    color: #cbd5e1; border-radius: 8px; padding: 5px 11px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
   }
   .perm-enable-all {
-    width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: none;
     background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff;
-    font-weight: 600; font-size: 0.92rem; cursor: pointer; margin-bottom: 12px;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-bottom: 12px;
   }
   .perm-enable-all:active { transform: scale(0.98); }
   .perm-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .perm-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 10px; padding: 9px 10px;
+    border-radius: 12px; padding: 9px 10px;
   }
   .perm-row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .perm-row-title { font-size: 0.86rem; font-weight: 600; color: #f1f5f9; }
-  .perm-row-sub { font-size: 0.74rem; color: #94a3b8; }
+  .perm-row-title { font-size: 0.84rem; font-weight: 600; color: #f1f5f9; }
+  .perm-row-sub { font-size: 0.72rem; color: #94a3b8; }
   .perm-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .perm-badge {
-    font-size: 0.7rem; font-weight: 600; padding: 3px 7px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 600; padding: 3px 7px; border-radius: 8px;
     background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);
   }
   .perm-badge.live { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.38); }
@@ -793,11 +1279,11 @@
   }
   .virtual-tilt-box {
     background: rgba(15, 23, 42, 0.85); border: 1px dashed rgba(129, 140, 248, 0.4);
-    border-radius: 10px; padding: 10px; margin-bottom: 12px;
+    border-radius: 12px; padding: 10px; margin-bottom: 12px;
   }
   .virtual-tilt-head {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.78rem; color: #c7d2fe; margin-bottom: 8px;
+    font-size: 0.76rem; color: #c7d2fe; margin-bottom: 8px;
   }
   .virtual-tilt-pad {
     position: relative; height: 92px; border-radius: 8px;
@@ -813,7 +1299,7 @@
   }
   .perm-guide {
     background: rgba(30, 41, 59, 0.5); border-radius: 10px; padding: 9px 11px;
-    font-size: 0.75rem; line-height: 1.45; color: #cbd5e1;
+    font-size: 0.74rem; line-height: 1.45; color: #cbd5e1;
   }
   .perm-guide strong { color: #5eead4; }
 </style>
@@ -822,129 +1308,291 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot" id="statusDot"></span>
-      <span class="brand-title">Lumi — 3-Sense Neural Blob</span>
-      <span class="stage-pill" id="stagePill">Awakening</span>
+      <div class="brand-stack">
+        <div class="brand-row">
+          <span class="brand-title">Lumi</span>
+          <span class="level-text" id="hudLevel">LV. 1</span>
+          <span class="sim-wallet" id="hudSimoleons">&sect;100</span>
+          <span class="stage-pill" id="stagePill">Awakening</span>
+        </div>
+        <div class="xp-track" title="Experience progress">
+          <div class="xp-fill" id="hudXpBar"></div>
+        </div>
+      </div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="textDownBtn" title="Decrease text size" aria-label="Decrease text size">A-</button>
-      <button class="icon-btn" id="textUpBtn" title="Increase text size" aria-label="Increase text size">A+</button>
-      <button class="icon-btn" id="permSettingsBtn" title="Sensor &amp; Permission Settings" aria-label="Sensor and Permission Settings">
-        <span class="perm-dot" id="permStatusDot"></span>
-        <span>Permissions</span>
+      <button class="icon-btn square active" id="voiceToggleBtn" title="Toggle voice output" aria-label="Toggle voice output">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
       </button>
-      <button class="icon-btn active" id="voiceToggleBtn" title="Toggle voice output" aria-label="Toggle voice output">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-        <span>Voice</span>
+      <button class="icon-btn square" id="permSettingsBtn" title="Sensors &amp; Settings" aria-label="Sensors and Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span class="perm-dot perm-dot-badge" id="permStatusDot"></span>
       </button>
-      <button class="icon-btn" id="fullscreenBtn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+      <button class="icon-btn square" id="fullscreenBtn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
       </button>
     </div>
   </header>
 
-  <main class="workspace">
-    <section class="panel">
+  <main class="game-shell">
+    <section class="arena-panel">
+      <!-- SIMS 4 SIX CORE MOTIVES BAR -->
+      <div class="vitals-bar" aria-label="Sim Needs">
+        <div class="affect-mini" id="motiveHunger">
+          <div class="affect-mini-head"><span>Hunger</span><strong id="valHunger">84%</strong></div>
+          <div class="affect-mini-bar"><span id="barHunger" style="background:var(--emerald); width:84%;"></span></div>
+        </div>
+        <div class="affect-mini" id="motiveBladder">
+          <div class="affect-mini-head"><span>Bladder</span><strong id="valBladder">88%</strong></div>
+          <div class="affect-mini-bar"><span id="barBladder" style="background:var(--emerald); width:88%;"></span></div>
+        </div>
+        <div class="affect-mini" id="motiveEnergy">
+          <div class="affect-mini-head"><span>Energy</span><strong id="valEnergy">82%</strong></div>
+          <div class="affect-mini-bar"><span id="barEnergy" style="background:var(--emerald); width:82%;"></span></div>
+        </div>
+        <div class="affect-mini" id="motiveSocial">
+          <div class="affect-mini-head"><span>Social</span><strong id="valSocial">72%</strong></div>
+          <div class="affect-mini-bar"><span id="barSocial" style="background:var(--emerald); width:72%;"></span></div>
+        </div>
+        <div class="affect-mini" id="motiveHygiene">
+          <div class="affect-mini-head"><span>Hygiene</span><strong id="valHygiene">86%</strong></div>
+          <div class="affect-mini-bar"><span id="barHygiene" style="background:var(--emerald); width:86%;"></span></div>
+        </div>
+        <div class="affect-mini" id="motiveFun">
+          <div class="affect-mini-head"><span>Fun</span><strong id="valFun">74%</strong></div>
+          <div class="affect-mini-bar"><span id="barFun" style="background:var(--emerald); width:74%;"></span></div>
+        </div>
+      </div>
+
+      <div class="status-line">
+        <span><strong id="hudMood">Happy</strong></span>
+        <span class="status-sep">&middot;</span>
+        <span><strong id="hudSimAction">Exploring</strong><span class="sim-action-prog" id="hudActionProgWrap"><span id="hudActionProg"></span></span></span>
+        <span class="status-sep">&middot;</span>
+        <span class="mono" id="hudSimClock">Day 1 &middot; 09:00</span>
+        <span class="status-sep">&middot;</span>
+        <span>Brain <strong id="hudIntent">Explore</strong></span>
+        <span class="status-sep">&middot;</span>
+        <span>Hear <strong id="hudAudioClass">Quiet</strong></span>
+        <span style="display:none;" id="hudAge">0s</span>
+      </div>
+
+      <div class="arena-moodlet-row" id="arenaMoodlets" aria-label="Active Moodlets"></div>
+
       <div class="stage-wrap">
         <canvas id="blobCanvas"></canvas>
-        <div class="stage-hud">
-          <div class="hud-chip">Mood: <strong id="hudMood">Content</strong> &middot; Brain: <strong id="hudIntent">Explore</strong></div>
-          <div class="hud-chip">Hear: <strong id="hudAudioClass">Quiet</strong> &middot; Age <strong id="hudAge">0s</strong> &middot; Plasticity <strong id="hudPlasticity">100%</strong> &middot; Surprise <strong id="hudSurprise">0%</strong></div>
-        </div>
-        <div class="stage-thought">
-          <div class="thought-bubble" id="thoughtBubble">Connect your phone Camera, Mic, and Motion sensors so I can see, hear speech/music, and feel tilt!</div>
-        </div>
-      </div>
 
-      <div class="affect-strip">
-        <div class="affect-mini">
-          <div class="affect-mini-head"><span>Happiness</span><strong id="valHappiness">76%</strong></div>
-          <div class="affect-mini-bar"><span id="barHappiness" style="background:var(--teal); width:76%;"></span></div>
-        </div>
-        <div class="affect-mini">
-          <div class="affect-mini-head"><span>Relationship</span><strong id="valRelationship">35%</strong></div>
-          <div class="affect-mini-bar"><span id="barRelationship" style="background:var(--indigo); width:35%;"></span></div>
-        </div>
-        <div class="affect-mini">
-          <div class="affect-mini-head"><span>Morale</span><strong id="valMorale">75%</strong></div>
-          <div class="affect-mini-bar"><span id="barMorale" style="background:var(--emerald); width:75%;"></span></div>
-        </div>
-        <div class="affect-mini">
-          <div class="affect-mini-head"><span>Trust</span><strong id="valTrust">55%</strong></div>
-          <div class="affect-mini-bar"><span id="barTrust" style="background:var(--sky); width:55%;"></span></div>
-        </div>
-        <div class="affect-mini">
-          <div class="affect-mini-head"><span>Fear</span><strong id="valFear">12%</strong></div>
-          <div class="affect-mini-bar"><span id="barFear" style="background:var(--rose); width:12%;"></span></div>
-        </div>
-      </div>
-
-      <div class="sensor-bar">
-        <button class="sense-btn" id="btnSight" title="Connect phone camera + ambient light sensor">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-          <span class="sense-name">Sight</span>
-          <span class="sense-sub" id="subSight">Tap: Camera</span>
-          <div class="sense-meter"><span id="meterSight" style="background:var(--teal)"></span></div>
-        </button>
-
-        <button class="sense-btn" id="btnHearing" title="Connect phone microphone + speech recognition">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
-          <span class="sense-name">Hearing</span>
-          <span class="sense-sub" id="subHearing">Tap: Mic+Speech</span>
-          <div class="sense-meter"><span id="meterHearing" style="background:var(--sky)"></span></div>
-        </button>
-
-        <button class="sense-btn live" id="btnTouch" title="Enable phone gyroscope, accelerometer & haptics">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg>
-          <span class="sense-name">Touch &amp; Motion</span>
-          <span class="sense-sub" id="subTouch">Tap: Gyro+Accel</span>
-          <div class="sense-meter"><span id="meterTouch" style="background:var(--indigo)"></span></div>
-        </button>
-      </div>
-
-      <div class="stim-tray">
-        <span class="tray-label">Quick Stimuli:</span>
-        <button class="pill-btn" id="btnMusicBeat">Play Music Beat</button>
-        <button class="pill-btn" id="btnMusicMelody">Soft Melody</button>
-        <button class="pill-btn" id="btnSoundChime">Chime</button>
-        <button class="pill-btn" id="btnClapNoise">Clap / Noise</button>
-        <button class="pill-btn" id="btnFlipCam">Flip Camera</button>
-        <button class="pill-btn" id="btnFlashLight">Light Pulse</button>
-        <button class="pill-btn" id="btnGentlePet">Gentle Pet</button>
-        <button class="pill-btn" id="btnStartlePoke">Startle Tap</button>
-        <button class="pill-btn" id="btnTiltShake">Tilt Shake</button>
-        <button class="pill-btn" id="btnZeroGyro" title="Set current phone angle as center 0°">Calibrate Gyro</button>
-        <button class="pill-btn" id="btnFeedEnergy">Feed Energy</button>
-        <button class="pill-btn" id="btnRestNap">Rest / Nap</button>
-        <button class="pill-btn" id="btnNameNow">Name See &amp; Hear</button>
-      </div>
-
-      <div class="convo-section">
-        <div class="convo-log" id="convoLog"></div>
-        <div class="starter-row" id="starterRow">
-          <button class="starter-chip" data-say="Hey, how do you feel right now?">How do you feel?</button>
-          <button class="starter-chip" data-say="What do your phone sensors detect?">Phone sensors?</button>
-          <button class="starter-chip" data-say="What is your morale, trust, and fear?">Morale, trust &amp; fear?</button>
-          <button class="starter-chip" data-say="What sound or music do you hear?">Hear music?</button>
-          <button class="starter-chip" data-say="What do you remember?">Memories?</button>
-        </div>
-        <div class="convo-input-row">
-          <input type="text" class="text-input" id="chatInput" placeholder="Talk to Lumi (all 3 senses are recorded to memory)..." aria-label="Message Lumi">
-          <button class="icon-btn" id="micDictateBtn" title="Toggle Hearing Mic + Speech" aria-label="Toggle Hearing Mic and Speech">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+        <!-- LEFT WING: LIVE SENSES & SOUND AROUND BLOB -->
+        <div class="orb-wing left" aria-label="Sensor Controls">
+          <button class="orb-btn" id="btnSight" title="Toggle Camera Sight" aria-label="Toggle Camera Sight">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <span class="orb-lbl">Sight</span>
+            <span class="sense-sub" id="subSight">Tap: Camera</span>
+            <div class="orb-meter"><span id="meterSight" style="background:var(--teal)"></span></div>
           </button>
-          <button class="send-btn" id="chatSendBtn">Send</button>
+
+          <button class="orb-btn accent-sky" id="btnHearing" title="Toggle Mic &amp; Speech" aria-label="Toggle Mic and Speech">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+            <span class="orb-lbl">Hear</span>
+            <span class="sense-sub" id="subHearing">Tap: Mic+Speech</span>
+            <div class="orb-meter"><span id="meterHearing" style="background:var(--sky)"></span></div>
+          </button>
+
+          <button class="orb-btn accent-indigo live" id="btnTouch" title="Enable Gyro &amp; Motion" aria-label="Enable Gyro and Motion">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"></path><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg>
+            <span class="orb-lbl">Motion</span>
+            <span class="sense-sub" id="subTouch">Gyro+Accel</span>
+            <div class="orb-meter"><span id="meterTouch" style="background:var(--indigo)"></span></div>
+          </button>
+
+          <button class="orb-btn" id="btnFlipCam" title="Flip Front / Rear Camera" aria-label="Flip Camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"></path><circle cx="12" cy="12" r="3"></circle><path d="m18 22-3-3 3-3"></path><path d="m6 2 3 3-3 3"></path></svg>
+            <span class="orb-lbl">Flip</span>
+          </button>
+
+          <button class="orb-btn accent-sky" id="btnMusicBeat" title="Play Music Beat (Fun)" aria-label="Play Music Beat">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            <span class="orb-lbl">Beat</span>
+          </button>
         </div>
+
+        <!-- RIGHT WING: SIMS CARE ACTIONS AROUND BLOB -->
+        <div class="orb-wing right" aria-label="Sim Care Actions">
+          <button class="orb-btn accent-amber" id="btnFeedEnergy" title="Feed Snack (Hunger)" aria-label="Feed Snack">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+            <span class="orb-lbl">Feed</span>
+          </button>
+
+          <button class="orb-btn accent-sky" id="btnWashHygiene" title="Take Shower / Wash (Hygiene)" aria-label="Wash Hygiene">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            <span class="orb-lbl">Wash</span>
+          </button>
+
+          <button class="orb-btn" id="btnBathroom" title="Use Bathroom (Bladder)" aria-label="Use Bathroom">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h10v4a5 5 0 0 1-10 0v-4Z"></path><path d="M7 12V5a1 1 0 0 1 1-1h3v8"></path><path d="M9 21h6"></path></svg>
+            <span class="orb-lbl">Relief</span>
+          </button>
+
+          <button class="orb-btn accent-rose" id="btnGentlePet" title="Gentle Pet (Social)" aria-label="Gentle Pet">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span class="orb-lbl">Pet</span>
+          </button>
+
+          <button class="orb-btn accent-violet" id="btnRestNap" title="Rest / Nap (Energy)" aria-label="Rest or Nap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span class="orb-lbl">Nap</span>
+          </button>
+        </div>
+
+        <div class="stage-thought">
+          <div class="thought-bubble" id="thoughtBubble">Tap or stroke me, care for my Sim needs, or watch me live autonomously!</div>
+        </div>
+
+        <!-- BOTTOM FLOATING ICON DOCK -->
+        <nav class="bottom-dock" aria-label="Main Game Menu">
+          <button class="dock-btn active" data-drawer="chat" title="Talk to Lumi" aria-label="Chat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Talk</span>
+          </button>
+          <button class="dock-btn" data-drawer="toys" title="Activities &amp; Play" aria-label="Play and Activities">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"></rect><path d="M6 12h4"></path><path d="M8 10v4"></path><line x1="15" y1="11" x2="15.01" y2="11"></line><line x1="18" y1="13" x2="18.01" y2="13"></line></svg>
+            <span>Play</span>
+          </button>
+          <button class="dock-btn" data-drawer="senses" title="Sensory Networks" aria-label="Senses">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-7 4 14 3-9 2 4h6"></path></svg>
+            <span>Senses</span>
+          </button>
+          <button class="dock-btn" data-drawer="habits" title="Master &amp; Decision Brain" aria-label="Brain">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+            <span>Brain</span>
+          </button>
+          <button class="dock-btn" data-drawer="existence" title="Sim Life, Moodlets &amp; Skills" aria-label="Sim Life">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+            <span>Sim</span>
+          </button>
+        </nav>
       </div>
     </section>
 
-    <aside class="panel">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <aside class="drawer-panel" id="drawerPanel">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <span class="drawer-title" id="drawerTitle">Talk to Lumi</span>
+        <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close panel">&times;</button>
+      </div>
       <div class="tabs-bar" role="tablist">
-        <button class="tab-btn active" data-tab="senses" role="tab">3 Sensory Nets</button>
-        <button class="tab-btn" data-tab="habits" role="tab">Reasoning &amp; Learning</button>
-        <button class="tab-btn" data-tab="existence" role="tab">Existence &amp; Memory</button>
+        <button class="tab-btn active" data-tab="chat" role="tab">Talk</button>
+        <button class="tab-btn" data-tab="toys" role="tab">Play</button>
+        <button class="tab-btn" data-tab="senses" role="tab">Senses</button>
+        <button class="tab-btn" data-tab="habits" role="tab">Brain</button>
+        <button class="tab-btn" data-tab="existence" role="tab">Sim</button>
       </div>
 
-      <div class="tab-body active" id="tab-senses">
+      <!-- TAB: CHAT -->
+      <div class="tab-body active" id="tab-chat">
+        <div class="convo-section">
+          <div class="convo-log" id="convoLog"></div>
+          <div class="starter-row" id="starterRow">
+            <button class="starter-chip" data-say="Hey, how do you feel right now?">How do you feel?</button>
+            <button class="starter-chip" data-say="What do your phone sensors detect?">Phone sensors?</button>
+            <button class="starter-chip" data-say="What is your morale, trust, and fear?">Morale &amp; trust?</button>
+            <button class="starter-chip" data-say="What sound or music do you hear?">Hear music?</button>
+            <button class="starter-chip" data-say="What do you remember?">Memories?</button>
+          </div>
+          <div class="convo-input-row">
+            <input type="text" class="text-input" id="chatInput" placeholder="Talk to Lumi..." aria-label="Message Lumi">
+            <button class="icon-btn square" id="micDictateBtn" title="Toggle Hearing Mic + Speech" aria-label="Toggle Hearing Mic and Speech">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+            </button>
+            <button class="send-btn" id="chatSendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PLAY & TOYS -->
+      <div class="tab-body" id="tab-toys">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Sim Life Activities</div>
+            <span class="badge">Boosts Needs &amp; Skills</span>
+          </div>
+          <div class="toy-grid">
+            <button class="toy-btn" id="btnGourmetMeal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M3 11h18"></path><path d="M5 11a7 7 0 0 1 14 0"></path><path d="M12 4V2"></path><path d="M4 15h16"></path></svg>
+              <span>Gourmet Meal</span>
+            </button>
+            <button class="toy-btn" id="btnBubbleBath">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="9" cy="9" r="3"></circle><circle cx="16" cy="7" r="2"></circle><circle cx="14" cy="15" r="4"></circle><circle cx="6" cy="16" r="2"></circle></svg>
+              <span>Bubble Bath</span>
+            </button>
+            <button class="toy-btn" id="btnTellJoke">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+              <span>Tell Joke</span>
+            </button>
+            <button class="toy-btn" id="btnStretchYoga">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><circle cx="12" cy="5" r="2"></circle><path d="M4 17l4-4 4 2 4-2 4 4"></path><path d="M12 7v8"></path></svg>
+              <span>Yoga Stretch</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Play &amp; Interactive Stimuli</div>
+            <span class="badge">Tap to interact</span>
+          </div>
+          <div class="toy-grid">
+            <button class="toy-btn" id="btnMusicMelody">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle></svg>
+              <span>Soft Melody</span>
+            </button>
+            <button class="toy-btn" id="btnSoundChime">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span>Chime</span>
+            </button>
+            <button class="toy-btn" id="btnClapNoise">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+              <span>Clap / Noise</span>
+            </button>
+            <button class="toy-btn" id="btnFlashLight">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+              <span>Light Pulse</span>
+            </button>
+            <button class="toy-btn" id="btnStartlePoke">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+              <span>Startle Tap</span>
+            </button>
+            <button class="toy-btn" id="btnTiltShake">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              <span>Tilt Shake</span>
+            </button>
+            <button class="toy-btn" id="btnZeroGyro" title="Set current phone angle as center 0°">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="21"></line><line x1="3" y1="12" x2="7" y2="12"></line><line x1="17" y1="12" x2="21" y2="12"></line></svg>
+              <span>Zero Gyro</span>
+            </button>
+            <button class="toy-btn" id="btnNameNow">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <span>Name Scene</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Train Current Behavior</div>
+            <span class="badge">XP Boost</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="pill-btn reward" id="rewardActionBtn">Reward Behavior (+)</button>
+            <button class="pill-btn correct" id="correctActionBtn">Discourage (-)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SENSES -->
+      <div class="tab-body" id="tab-senses">
         <div class="card">
           <div class="card-head">
             <div class="card-title">Mobile Phone Sensor Telemetry</div>
@@ -995,7 +1643,7 @@
             <canvas class="vision-canvas" id="visionPreviewCanvas" width="192" height="120"></canvas>
             <div>
               <div class="vision-rec-title" id="visionRecLabel">Scanning Visual Field...</div>
-              <div class="vision-rec-how" id="visionRecHow">Extracting 8-feature visual signature.</div>
+              <div class="vision-rec-how" id="visionRecHow">Extracting visual signature.</div>
               <div class="net-stats" id="visionFeatures"></div>
             </div>
           </div>
@@ -1017,6 +1665,7 @@
         <div class="net-grid" id="sensoryNetsContainer"></div>
       </div>
 
+      <!-- TAB: BRAIN -->
       <div class="tab-body" id="tab-habits">
         <div class="card">
           <div class="card-head">
@@ -1025,9 +1674,9 @@
           </div>
           <canvas class="net-canvas deep" id="reasoningNetCanvas"></canvas>
           <div class="net-stats" id="reasoningStats"></div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-            <button class="pill-btn reward" id="rewardActionBtn">Reward Current Behavior (+)</button>
-            <button class="pill-btn correct" id="correctActionBtn">Discourage Behavior (-)</button>
+          <div class="net-stats">
+            <span>Plasticity: <strong id="hudPlasticity">100%</strong></span>
+            <span>Surprise: <strong id="hudSurprise">0%</strong></span>
           </div>
         </div>
 
@@ -1083,25 +1732,76 @@
         </div>
       </div>
 
+      <!-- TAB: SIM LIFE, STATS & MEMORY -->
       <div class="tab-body" id="tab-existence">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Sim Life &amp; Free Will</div>
+            <button class="pill-btn" id="btnToggleAutonomy" style="min-height:28px; padding:3px 10px; font-size:0.72rem;">Free Will: On</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
+            <span>Clock: <strong id="simClockDetail" style="color:var(--text);">Day 1 · 09:00 (Morning)</strong></span>
+            <span>Points: <strong id="simPointsDetail" class="mono" style="color:var(--emerald);">&sect;100</strong></span>
+          </div>
+          <div class="bar-row" style="margin-bottom:10px;">
+            <div class="bar-label"><strong id="simActionText">Exploring surroundings</strong><span id="simActionPct">0%</span></div>
+            <div class="bar-track"><div class="bar-fill" id="simActionBar" style="width:0%; background:var(--teal);"></div></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="sim-trait-line" id="simTraitsList">Traits: <strong>Cheerful</strong> &middot; <strong>Music Lover</strong> &middot; <strong>Curious</strong></div>
+            <button class="pill-btn" id="btnShuffleTraits" style="min-height:28px; padding:3px 9px; font-size:0.72rem; flex-shrink:0;">Reroll Traits</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Active Moodlets</div>
+            <span class="badge" id="simMoodletCount">1 active</span>
+          </div>
+          <div id="simMoodletsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Whims &amp; Wants</div>
+            <button class="pill-btn" id="btnRerollWhims" style="min-height:28px; padding:3px 9px; font-size:0.72rem;">Refresh Whims</button>
+          </div>
+          <div id="simWhimsList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Sim Needs (Motives)</div>
+            <span class="badge" id="needsStatusBadge">Balanced</span>
+          </div>
+          <div id="needsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Sim Skills</div>
+            <span class="badge">Lv 1&ndash;10</span>
+          </div>
+          <div id="simSkillsList"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <div class="card-title">Mood, Relationship &amp; Affect</div>
             <span class="badge" id="stageDetailBadge">Stage: Awakening</span>
           </div>
           <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-            <span>Mood: <strong id="moodDetailText" style="color:var(--teal);">Content</strong></span>
+            <span>Emotion: <strong id="moodDetailText" style="color:var(--teal);">Happy</strong></span>
             <span>Bond: <strong id="relTierText" style="color:var(--indigo);">Acquaintance (35%)</strong></span>
           </div>
-          <div id="drivesList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Lumi's Needs</div>
-            <span class="badge" id="needsStatusBadge">Balanced</span>
+          <div style="display:none;">
+            <span id="valHappiness">76%</span><span id="barHappiness"></span>
+            <span id="valRelationship">35%</span><span id="barRelationship"></span>
+            <span id="valMorale">75%</span><span id="barMorale"></span>
+            <span id="valTrust">55%</span><span id="barTrust"></span>
+            <span id="valFear">12%</span><span id="barFear"></span>
           </div>
-          <div id="needsList"></div>
+          <div id="drivesList"></div>
         </div>
 
         <div class="card">
@@ -1142,8 +1842,12 @@
   <div class="perm-modal-backdrop" id="permModal" aria-hidden="true">
     <div class="perm-modal" role="dialog" aria-modal="true" aria-labelledby="permModalTitle">
       <div class="perm-modal-head">
-        <h3 id="permModalTitle">Samsung A57 &amp; Sensor Permissions</h3>
-        <button class="perm-close-btn" id="btnClosePermModal">Done</button>
+        <h3 id="permModalTitle">Sensors &amp; Display Settings</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="perm-close-btn" id="textDownBtn" title="Decrease text size" aria-label="Decrease text size">A-</button>
+          <button class="perm-close-btn" id="textUpBtn" title="Increase text size" aria-label="Increase text size">A+</button>
+          <button class="perm-close-btn" id="btnClosePermModal">Done</button>
+        </div>
       </div>
       <button class="perm-enable-all" id="btnEnableAllSensors">Enable All Sensors (Camera, Mic &amp; Gyro)</button>
       <div class="perm-list">
@@ -1704,10 +2408,40 @@
       mood: savedData?.affect?.mood || 'Content'
     },
     needs: {
+      hunger: savedData?.needs?.hunger ?? 0.84,
+      bladder: savedData?.needs?.bladder ?? 0.88,
       energy: savedData?.needs?.energy ?? 0.82,
-      rest: savedData?.needs?.rest ?? 0.84,
+      rest: savedData?.needs?.rest ?? (savedData?.needs?.energy ?? 0.84),
+      social: savedData?.needs?.social ?? (savedData?.needs?.affection ?? 0.72),
       affection: savedData?.needs?.affection ?? 0.72,
+      hygiene: savedData?.needs?.hygiene ?? 0.86,
       fun: savedData?.needs?.fun ?? 0.74
+    },
+    sim: {
+      simoleons: savedData?.sim?.simoleons ?? 100,
+      day: savedData?.sim?.day ?? 1,
+      timeOfDay: savedData?.sim?.timeOfDay ?? 9.0,
+      autonomyEnabled: savedData?.sim?.autonomyEnabled ?? true,
+      traits: (savedData?.sim?.traits && savedData.sim.traits.length === 3)
+        ? savedData.sim.traits
+        : ['Cheerful', 'Music Lover', 'Curious'],
+      moodlets: Array.isArray(savedData?.sim?.moodlets) ? savedData.sim.moodlets : [
+        { id: 'fresh_start', title: 'New Day Spark', emotion: 'Happy', weight: 1, remaining: 90, source: 'Awakening' }
+      ],
+      skills: {
+        charisma: savedData?.sim?.skills?.charisma || { level: 1, xp: 15 },
+        music: savedData?.sim?.skills?.music || { level: 1, xp: 10 },
+        logic: savedData?.sim?.skills?.logic || { level: 1, xp: 12 },
+        wellness: savedData?.sim?.skills?.wellness || { level: 1, xp: 10 }
+      },
+      whims: Array.isArray(savedData?.sim?.whims) && savedData.sim.whims.length > 0 ? savedData.sim.whims : [],
+      currentAction: { id: 'idle_explore', label: 'Looking around', icon: '👀', duration: 9, elapsed: 0, source: 'Free Will', needKey: null },
+      autonomyCooldown: 3.5,
+      dominantEmotion: savedData?.sim?.dominantEmotion || 'Happy',
+      emotionIntensity: 1,
+      plumbobScore: 0.82,
+      cleanSparkleTimer: 0,
+      accidentCooldown: 0
     },
     habits: savedData?.habits || {
       gentle_purr: { label: 'Lean into gentle touch & cradle', strength: 0.25, count: 0 },
@@ -1924,30 +2658,176 @@
     return 'Stranger';
   }
 
+  const SIM_TRAIT_POOL = [
+    { name: 'Cheerful', desc: 'Naturally upbeat; faster Happiness recovery' },
+    { name: 'Music Lover', desc: 'Extra Fun & Inspired moodlets from beats and melodies' },
+    { name: 'Curious', desc: 'Faster Logic skill gain & loves visual discovery' },
+    { name: 'Foodie', desc: 'Gourmet meals grant Inspired +3; craves tasty food' },
+    { name: 'Neat', desc: 'Loves staying spotless; Hygiene decays faster but Wash gives Confident +2' },
+    { name: 'Goofball', desc: 'Playful bursts & extra Fun from jokes and tilt' },
+    { name: 'Social Butterfly', desc: 'Craves conversation; double Charisma XP from talking' },
+    { name: 'Active', desc: 'Higher energy stamina & energized after Yoga Stretch' }
+  ];
+
+  const SIM_WHIM_POOL = [
+    { key: 'feed', title: 'Enjoy a Snack or Meal', reward: 25, xp: 3, hint: 'Tap Feed or Gourmet Meal' },
+    { key: 'wash', title: 'Freshen Up with a Wash', reward: 25, xp: 3, hint: 'Tap Wash or Bubble Bath' },
+    { key: 'bathroom', title: 'Take a Quick Relief Break', reward: 20, xp: 2, hint: 'Tap Relief on the right' },
+    { key: 'pet', title: 'Get a Gentle Pet', reward: 25, xp: 3, hint: 'Tap Pet or stroke Lumi' },
+    { key: 'music', title: 'Groove to a Music Beat', reward: 30, xp: 4, hint: 'Tap Beat or Soft Melody' },
+    { key: 'chat', title: 'Have a Chat with You', reward: 30, xp: 4, hint: 'Send a message in Talk' },
+    { key: 'joke', title: 'Share a Playful Joke', reward: 25, xp: 3, hint: 'Tap Tell Joke in Play' },
+    { key: 'yoga', title: 'Do a Yoga Stretch', reward: 30, xp: 4, hint: 'Tap Yoga Stretch in Play' },
+    { key: 'nap', title: 'Take a Cozy Power Nap', reward: 25, xp: 3, hint: 'Tap Nap or set phone down' }
+  ];
+
+  function hasTrait(name) {
+    return state.sim.traits && state.sim.traits.includes(name);
+  }
+
+  function ensureWhims() {
+    while (state.sim.whims.length < 3) {
+      const used = new Set(state.sim.whims.map(w => w.key));
+      const pool = SIM_WHIM_POOL.filter(w => !used.has(w.key));
+      if (pool.length === 0) break;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.sim.whims.push({ ...pick });
+    }
+  }
+  ensureWhims();
+
+  function addMoodlet(id, title, emotion, weight, durationSec, source) {
+    const existing = state.sim.moodlets.find(m => m.id === id);
+    if (existing) {
+      existing.title = title;
+      existing.emotion = emotion;
+      existing.weight = weight;
+      existing.remaining = Math.max(existing.remaining, durationSec);
+      existing.source = source;
+    } else {
+      state.sim.moodlets.unshift({ id, title, emotion, weight, remaining: durationSec, source });
+      if (state.sim.moodlets.length > 10) state.sim.moodlets.pop();
+    }
+  }
+
+  function setPassiveMoodlet(active, id, title, emotion, weight, source) {
+    const idx = state.sim.moodlets.findIndex(m => m.id === id);
+    if (active) {
+      if (idx >= 0) {
+        state.sim.moodlets[idx].title = title;
+        state.sim.moodlets[idx].emotion = emotion;
+        state.sim.moodlets[idx].weight = weight;
+        state.sim.moodlets[idx].remaining = 9999;
+      } else {
+        state.sim.moodlets.push({ id, title, emotion, weight, remaining: 9999, source, passive: true });
+      }
+    } else if (idx >= 0) {
+      state.sim.moodlets.splice(idx, 1);
+    }
+  }
+
+  function gainSkillXp(skillKey, amount) {
+    const sk = state.sim.skills[skillKey];
+    if (!sk || sk.level >= 10) return;
+    let mult = 1;
+    if (skillKey === 'charisma' && hasTrait('Social Butterfly')) mult = 1.6;
+    if (skillKey === 'music' && hasTrait('Music Lover')) mult = 1.6;
+    if (skillKey === 'logic' && hasTrait('Curious')) mult = 1.5;
+    if (skillKey === 'wellness' && hasTrait('Active')) mult = 1.5;
+    sk.xp += amount * mult;
+    const req = 60 + sk.level * 35;
+    if (sk.xp >= req && sk.level < 10) {
+      sk.xp -= req;
+      sk.level += 1;
+      state.experiences += 4;
+      state.sim.simoleons += 35;
+      const pretty = skillKey.charAt(0).toUpperCase() + skillKey.slice(1);
+      addMoodlet('skill_up', `${pretty} Lv.${sk.level}!`, 'Confident', 2, 75, 'Skill Level Up');
+      spawnParticles(state.blob.x, state.blob.y - 10, '#fbbf24', 12, '★');
+      playTone(740, 0.16, 'sine', 0.055);
+      showToast(`${pretty} skill reached Level ${sk.level}! (+§35)`);
+      recordEventMemory('Skill', `Reached ${pretty} Level ${sk.level}`, 1500);
+    }
+  }
+
+  function checkWhimCompletion(eventKey) {
+    const idx = state.sim.whims.findIndex(w => w.key === eventKey);
+    if (idx < 0) return;
+    const done = state.sim.whims.splice(idx, 1)[0];
+    state.sim.simoleons += done.reward;
+    state.experiences += done.xp;
+    addMoodlet('whim_done', 'Whim Fulfilled!', 'Confident', 2, 65, done.title);
+    spawnParticles(state.blob.x, state.blob.y - 15, '#34d399', 12, '★');
+    playTone(820, 0.14, 'triangle', 0.055);
+    showToast(`Whim complete: ${done.title} (+§${done.reward}, +${done.xp} XP)`);
+    recordEventMemory('Whim', `Fulfilled whim: ${done.title}`, 1500);
+    ensureWhims();
+  }
+
+  function startSimAction(spec) {
+    state.sim.currentAction = {
+      id: spec.id,
+      label: spec.label,
+      icon: spec.icon || '✨',
+      duration: spec.duration || 6,
+      elapsed: 0,
+      source: spec.source || 'Player',
+      needKey: spec.needKey || null,
+      skillKey: spec.skillKey || null
+    };
+  }
+
+  function getSimClockInfo() {
+    const tod = state.sim.timeOfDay % 24;
+    const hr = Math.floor(tod);
+    const min = Math.floor((tod - hr) * 60);
+    const hh = String(hr).padStart(2, '0');
+    const mm = String(min).padStart(2, '0');
+    const phase = hr >= 6 && hr < 12 ? 'Morning' :
+                  hr >= 12 && hr < 17 ? 'Afternoon' :
+                  hr >= 17 && hr < 21 ? 'Evening' : 'Night';
+    return { hr, min, text: `Day ${state.sim.day} · ${hh}:${mm}`, phase };
+  }
+
+  function computeDominantSimEmotion() {
+    if (state.blob.isSleeping) return { emotion: 'Sleeping', label: 'Sleeping', intensity: 1 };
+    const scores = {};
+    for (const m of state.sim.moodlets) {
+      scores[m.emotion] = (scores[m.emotion] || 0) + (m.weight || 1);
+    }
+    const negPriority = ['Uncomfortable', 'Embarrassed', 'Tense', 'Sad', 'Dazed'];
+    let topEmo = 'Fine';
+    let topScore = 0;
+    for (const [emo, val] of Object.entries(scores)) {
+      const bias = negPriority.includes(emo) ? 0.35 : 0;
+      if (val + bias > topScore) {
+        topScore = val + bias;
+        topEmo = emo;
+      }
+    }
+    if (topScore < 1) {
+      if (state.affect.fear > 0.45) return { emotion: 'Tense', label: 'Tense', intensity: 2 };
+      if (state.affect.happiness > 0.72) return { emotion: 'Happy', label: 'Happy', intensity: 1 };
+      return { emotion: 'Fine', label: 'Fine', intensity: 1 };
+    }
+    const raw = scores[topEmo] || 1;
+    const intensity = raw >= 5 ? 3 : raw >= 3 ? 2 : 1;
+    const label = intensity >= 2 && !['Fine', 'Sleepy'].includes(topEmo) ? `Very ${topEmo}` : topEmo;
+    return { emotion: topEmo, label, intensity };
+  }
+
   function computeMood() {
     if (state.blob.isSleeping) return 'Sleeping';
+    const simEmo = computeDominantSimEmotion();
+    state.sim.dominantEmotion = simEmo.emotion;
+    state.sim.emotionIntensity = simEmo.intensity;
     const a = state.affect;
     const n = state.needs;
-    const sg = state.sensors.sight;
-    const sp = state.sensors.speech;
+    if (a.fear > 0.58) return 'Startled';
+    if (n.bladder < 0.22 || n.hunger < 0.24 || n.hygiene < 0.25) return simEmo.label;
+    if (simEmo.emotion !== 'Fine') return simEmo.label;
     const mv = state.masterMoodValence ?? 0.6;
-    const ma = state.masterArousal ?? 0.45;
-    const spRecent = (state.ageSeconds - (sp ? sp.lastAt : -99)) < 12;
-
-    if (a.fear > 0.55 || (mv < 0.25 && ma > 0.68 && a.fear > 0.34)) return 'Startled';
-    if (a.fear > 0.35 || (mv < 0.34 && a.morale < 0.45)) return 'Anxious';
-    if (n.energy < 0.28) return 'Hungry';
-    if (n.rest < 0.28) return 'Tired';
-    if (n.affection < 0.28) return 'Lonely';
-    if (sg.motion > 0.34 || sg.faceDetected || (sg.visualNovelty || 0) > 0.52) return 'Alert';
-    if (state.intent === 'Reflect' && state.memories.length >= 3) return (a.trust > 0.65 && mv > 0.52) ? 'Nostalgic' : 'Reflective';
-    if (spRecent && sp.valence > 0.68 && (a.relationship > 0.45 || a.trust > 0.55)) return 'Affectionate';
-    if ((state.ageSeconds - state.lastConvoTime < 12 || spRecent) && (mv > 0.56 || a.happiness > 0.65)) return 'Inspired';
-    if (a.relationship > 0.62 && (state.sensors.touch.stroke > 0.22 || (state.sensors.touch.cradleCalm || 0) > 0.35 || n.affection > 0.80)) return 'Affectionate';
-    if ((mv > 0.70 || a.happiness > 0.76) && (n.fun > 0.60 || ma > 0.54)) return state.intent === 'Play' ? 'Playful' : 'Joyful';
-    if (mv > 0.56 && n.rest > 0.72 && a.fear < 0.18 && ma < 0.48) return 'Serene';
-    if (state.intent === 'Explore' || (sg.visualNovelty || 0) > 0.30) return 'Curious';
-    return mv > 0.52 ? 'Content' : 'Reflective';
+    return mv > 0.55 ? 'Happy' : 'Fine';
   }
 
   function captureSensorySnapshot() {
@@ -1976,7 +2856,16 @@
         hearing: { vol: r2(hr.vol), bass: r2(hr.bass), rhythm: r2(hr.rhythm), voiceScore: r2(hr.voiceScore), spike: r2(hr.spike), tonality: r2(hr.tonality) },
         touch: { pressure: r2(t.pressure), stroke: r2(t.stroke), impact: r2(t.impact), tiltX: r2(t.tiltX), tiltY: r2(t.tiltY), shakeG: r2(t.shakeG) },
         affect: { morale: r2(state.affect.morale), trust: r2(state.affect.trust), fear: r2(state.affect.fear), happiness: r2(state.affect.happiness), relationship: r2(state.affect.relationship) },
-        needs: { energy: r2(state.needs.energy), rest: r2(state.needs.rest), affection: r2(state.needs.affection), fun: r2(state.needs.fun) }
+        needs: {
+          hunger: r2(state.needs.hunger),
+          bladder: r2(state.needs.bladder),
+          energy: r2(state.needs.energy),
+          rest: r2(state.needs.rest),
+          social: r2(state.needs.social),
+          affection: r2(state.needs.affection),
+          hygiene: r2(state.needs.hygiene),
+          fun: r2(state.needs.fun)
+        }
       }
     };
   }
@@ -2565,6 +3454,8 @@
         ? "Zzz... Taking a nap. Pick up your phone or tap me to wake up! 💤"
         : "Zzz... Resting peacefully while your phone is down. Pick it up to wake me up! 💤";
     }
+    startSimAction({ id: 'sleeping', label: 'Sleeping peacefully', icon: '💤', duration: 24, source: 'Rest', needKey: 'energy', skillKey: 'wellness' });
+    checkWhimCompletion('nap');
     recordEventMemory('Rest', reason === 'nap_btn' ? 'Lumi took a nap' : 'Fell asleep with phone put down', 3000);
   }
 
@@ -2576,6 +3467,11 @@
     sleepHintShown = false;
     state.blob.danceBounce = 0.55;
     state.blob.squish = 0.35;
+    if (state.needs.energy > 0.62) {
+      addMoodlet('cozy_rest', 'Well Rested', 'Energized', 2, 85, 'Peaceful Nap');
+      gainSkillXp('wellness', 10);
+    }
+    startSimAction({ id: 'wake_stretch', label: 'Waking up & stretching', icon: '☀️', duration: 4, source: 'Free Will', needKey: 'energy' });
     spawnParticles(state.blob.x, state.blob.y, '#fcd34d', 8, '☀️');
     playTone(540, 0.12, 'sine', 0.05);
     vibratePhone(25);
@@ -3547,14 +4443,46 @@
     s.touch.moveG = (s.touch.moveG || 0) * Math.pow(0.15, dt);
     rotSpeedDeg *= Math.pow(0.12, dt);
 
-    const activeLoad = state.masterArousal * 0.002 + (s.touch.impact + s.touch.shakeG * 0.4) * 0.004;
-    state.needs.energy = Math.max(0.05, Math.min(1, state.needs.energy - (0.0022 + activeLoad) * dt));
+    // ===== SIMS 4 FULL MOTIVES, CLOCK, MOODLETS & AUTONOMY ENGINE =====
+    const n = state.needs;
+    const sim = state.sim;
+    const prevHr = Math.floor(sim.timeOfDay);
+    sim.timeOfDay += dt * 0.095; // ~4.2 min per Sim day
+    if (sim.timeOfDay >= 24) {
+      sim.timeOfDay -= 24;
+      sim.day += 1;
+      addMoodlet('new_morning', `Day ${sim.day} Freshness`, 'Happy', 1, 70, 'New Sim Day');
+    }
+    const curHr = Math.floor(sim.timeOfDay);
+    const isNight = curHr >= 22 || curHr < 6;
+    if (prevHr < 7 && curHr >= 7) {
+      addMoodlet('morning_sun', 'Morning Glow', 'Energized', 1, 60, 'Sunrise');
+    }
+    if (sim.cleanSparkleTimer > 0) sim.cleanSparkleTimer = Math.max(0, sim.cleanSparkleTimer - dt);
+    if (sim.accidentCooldown > 0) sim.accidentCooldown = Math.max(0, sim.accidentCooldown - dt);
+
+    const activeLoad = state.masterArousal * 0.002 + (s.touch.impact + s.touch.shakeG * 0.4) * 0.004 + (state.musicMode !== 'off' ? 0.0012 : 0);
+    const hungerRate = (hasTrait('Foodie') ? 0.0042 : 0.0032) * (state.blob.isSleeping ? 0.45 : 1);
+    const bladderRate = (0.0034 + (n.hunger > 0.72 ? 0.0014 : 0)) * (state.blob.isSleeping ? 0.35 : 1);
+    const hygieneRate = (hasTrait('Neat') ? 0.0036 : 0.0024) + (state.musicMode !== 'off' ? 0.0014 : 0) + (s.touch.shakeG * 0.003);
+    const socialRate = (hasTrait('Social Butterfly') ? 0.0036 : 0.0024);
+    const funRate = (hasTrait('Goofball') ? 0.0034 : 0.0026);
+    const energyRate = (hasTrait('Active') ? 0.0020 : 0.0028) * (isNight ? 1.35 : 1.0) + activeLoad;
+
+    n.hunger = Math.max(0.02, Math.min(1, n.hunger - hungerRate * dt));
+    n.bladder = Math.max(0.02, Math.min(1, n.bladder - bladderRate * dt));
+    n.hygiene = Math.max(0.02, Math.min(1, n.hygiene - hygieneRate * dt));
+
     if (state.blob.isSleeping) {
-      state.needs.rest = Math.min(1, state.needs.rest + 0.035 * dt);
-      state.needs.energy = Math.min(1, state.needs.energy + 0.015 * dt);
+      n.rest = Math.min(1, n.rest + 0.038 * dt);
+      n.energy = Math.min(1, n.energy + 0.038 * dt);
+      if (n.energy >= 0.98 && n.rest >= 0.98 && sim.autonomyEnabled && sim.currentAction?.id === 'sleeping') {
+        wakeUp('auto_rested');
+      }
     } else {
-      state.needs.rest = Math.max(0.05, Math.min(1, state.needs.rest - (0.0018 + activeLoad * 0.8) * dt + (s.touch.stroke > 0.25 ? 0.005 * dt : 0)));
-      if (state.needs.rest < 0.45 && (s.motionLive || s.orientLive)) {
+      n.energy = Math.max(0.02, Math.min(1, n.energy - energyRate * dt + (s.touch.stroke > 0.25 ? 0.004 * dt : 0)));
+      n.rest = Math.max(0.02, Math.min(1, n.rest - energyRate * 0.92 * dt + (s.touch.stroke > 0.25 ? 0.004 * dt : 0)));
+      if (n.rest < 0.45 && (s.motionLive || s.orientLive)) {
         if (((isPhoneFlat() && phoneStillSeconds >= 0.9) || phoneStillSeconds >= 2.2) && s.sight.motion < 0.12) {
           enterSleep('phone_down');
         } else if (!sleepHintShown) {
@@ -3562,19 +4490,128 @@
           const el = document.getElementById('thoughtBubble');
           if (el) el.textContent = "I'm feeling sleepy... Put your phone down so I can rest! 😴";
         }
-      } else if (state.needs.rest >= 0.55) {
+      } else if (n.rest >= 0.55) {
         sleepHintShown = false;
       }
+      // Sims-style exhaustion pass-out if energy hits critical floor
+      if (n.energy <= 0.06 && sim.autonomyEnabled) {
+        addMoodlet('exhausted_passout', 'Passed Out!', 'Dazed', 3, 55, 'Zero Energy');
+        enterSleep('nap_btn');
+      }
     }
-    state.needs.affection = Math.max(0.05, Math.min(1, state.needs.affection - 0.0018 * dt + (s.touch.stroke * 0.03 + s.hearing.voiceRec * 0.015 + (spRecent ? 0.012 : 0)) * dt));
-    state.needs.fun = Math.max(0.05, Math.min(1, state.needs.fun - 0.0020 * dt + (s.hearing.rhythm * 0.03 + Math.abs(s.touch.tiltX) * 0.012) * dt));
 
-    // Relationship & Happiness controlled by Master Brain + Affect + Needs
+    const socialGain = (s.touch.stroke * 0.032 + s.hearing.voiceRec * 0.018 + (spRecent ? 0.018 : 0) + (s.sight.faceDetected ? 0.010 : 0)) * dt;
+    n.social = Math.max(0.02, Math.min(1, n.social - socialRate * dt + socialGain));
+    n.affection = n.social;
+
+    const funGain = (s.hearing.rhythm * 0.034 + (state.musicMode !== 'off' ? 0.018 : 0) + Math.abs(s.touch.tiltX) * 0.012) * dt;
+    n.fun = Math.max(0.02, Math.min(1, n.fun - funRate * dt + funGain));
+
+    // Sims Bladder Accident if ignored past 6%
+    if (n.bladder <= 0.06 && !state.blob.isSleeping && sim.accidentCooldown <= 0) {
+      n.bladder = 0.78;
+      n.hygiene = Math.max(0.08, n.hygiene - 0.52);
+      sim.accidentCooldown = 45;
+      addMoodlet('bladder_accident', 'Bladder Failure!', 'Embarrassed', 4, 80, 'Couldn\'t hold it');
+      spawnParticles(state.blob.x, state.blob.y + 18, '#fbbf24', 10, '💦');
+      playTone(190, 0.22, 'sawtooth', 0.04);
+      const tb = document.getElementById('thoughtBubble');
+      if (tb) tb.textContent = "Oh no!! I couldn't hold it... I really need a Wash right now! 😳";
+      recordEventMemory('Sim', 'Bladder failure — Hygiene dropped sharply', 3000);
+    }
+
+    // Active Sim Action progression + autonomous Free Will loop
+    const act = sim.currentAction;
+    if (act) {
+      act.elapsed += dt;
+      if (act.id === 'auto_hum') {
+        n.fun = Math.min(1, n.fun + 0.018 * dt);
+        gainSkillXp('music', 1.4 * dt);
+        if (Math.random() < 0.035) spawnParticles(state.blob.x, state.blob.y - 25, '#38bdf8', 1, '♪');
+      } else if (act.id === 'auto_stretch' || act.id === 'user_yoga') {
+        n.fun = Math.min(1, n.fun + 0.014 * dt);
+        n.energy = Math.min(1, n.energy + 0.008 * dt);
+        gainSkillXp('wellness', 2.2 * dt);
+      } else if (act.id === 'auto_daydream') {
+        n.fun = Math.min(1, n.fun + 0.014 * dt);
+        gainSkillXp('logic', 1.5 * dt);
+      } else if (act.id === 'auto_self_talk') {
+        n.social = Math.min(1, n.social + 0.015 * dt);
+        n.affection = n.social;
+        gainSkillXp('charisma', 1.6 * dt);
+      } else if (act.id === 'auto_clean_shake') {
+        n.hygiene = Math.min(1, n.hygiene + 0.012 * dt);
+      } else if (act.id === 'user_bath' || act.id === 'user_wash') {
+        n.hygiene = Math.min(1, n.hygiene + 0.04 * dt);
+        sim.cleanSparkleTimer = Math.max(sim.cleanSparkleTimer, 0.8);
+      } else if (act.id === 'user_meal') {
+        n.hunger = Math.min(1, n.hunger + 0.035 * dt);
+      }
+
+      if (act.elapsed >= act.duration && act.id !== 'sleeping') {
+        sim.currentAction = null;
+        sim.autonomyCooldown = 2.0 + Math.random() * 2.5;
+      }
+    }
+
+    // Autonomous Sim Decision Maker (Free Will)
+    if (sim.autonomyEnabled && !state.blob.isSleeping) {
+      sim.autonomyCooldown -= dt;
+      if (!sim.currentAction && sim.autonomyCooldown <= 0) {
+        if (n.hunger < 0.30) {
+          startSimAction({ id: 'auto_crave_food', label: 'Stomach rumbling for food', icon: '🍔', duration: 6, source: 'Need', needKey: 'hunger' });
+          const tb = document.getElementById('thoughtBubble');
+          if (tb) tb.textContent = "My tummy is rumbling... Tap Feed or Gourmet Meal! 🍔";
+        } else if (n.bladder < 0.28) {
+          startSimAction({ id: 'auto_squirm', label: 'Really needs the bathroom', icon: '🚽', duration: 5, source: 'Need', needKey: 'bladder' });
+          const tb = document.getElementById('thoughtBubble');
+          if (tb) tb.textContent = "Uh oh, I really need a Relief break soon! 🚽";
+        } else if (n.hygiene < 0.32) {
+          startSimAction({ id: 'auto_clean_shake', label: 'Feeling grimy — needs a wash', icon: '🚿', duration: 6, source: 'Need', needKey: 'hygiene' });
+          const tb = document.getElementById('thoughtBubble');
+          if (tb) tb.textContent = "Phew, I feel sticky and grimy... A quick Wash would feel amazing! 🚿";
+        } else if (n.social < 0.32) {
+          startSimAction({ id: 'auto_self_talk', label: 'Practicing speech & missing you', icon: '💬', duration: 7, source: 'Free Will', needKey: 'social' });
+        } else if (n.fun < 0.36 || state.musicMode !== 'off' || hasTrait('Music Lover') && Math.random() < 0.35) {
+          startSimAction({ id: 'auto_hum', label: 'Humming & grooving', icon: '🎵', duration: 8, source: 'Free Will', needKey: 'fun' });
+        } else {
+          const idleChoices = [
+            { id: 'auto_daydream', label: 'Daydreaming creatively', icon: '💭', duration: 8, source: 'Free Will' },
+            { id: 'auto_stretch', label: 'Doing a happy stretch', icon: '🧘', duration: 7, source: 'Free Will' },
+            { id: 'auto_hum', label: 'Humming a cheerful tune', icon: '🎵', duration: 7, source: 'Free Will' },
+            { id: 'auto_self_talk', label: 'Rehearsing fun stories', icon: '🗣️', duration: 7, source: 'Free Will' },
+            { id: 'idle_explore', label: 'Curiously scanning around', icon: '👀', duration: 8, source: 'Free Will' }
+          ];
+          startSimAction(idleChoices[Math.floor(Math.random() * idleChoices.length)]);
+        }
+      }
+    }
+
+    // Continuous passive motive Moodlets + decay timed moodlets
+    setPassiveMoodlet(n.hunger < 0.25, 'm_hungry', n.hunger < 0.14 ? 'Ravenous!' : 'Hungry', 'Uncomfortable', n.hunger < 0.14 ? 4 : 2, 'Low Hunger');
+    setPassiveMoodlet(n.bladder < 0.24, 'm_bladder', n.bladder < 0.14 ? 'Desperate to Go!' : 'Gotta Go', 'Uncomfortable', n.bladder < 0.14 ? 4 : 2, 'Low Bladder');
+    setPassiveMoodlet(n.hygiene < 0.30, 'm_hygiene', n.hygiene < 0.16 ? 'Filthy & Stinky' : 'Grimy', 'Uncomfortable', n.hygiene < 0.16 ? 3 : 2, 'Low Hygiene');
+    setPassiveMoodlet(n.energy < 0.25 && !state.blob.isSleeping, 'm_sleepy', 'Exhausted', 'Sleepy', 3, 'Low Energy');
+    setPassiveMoodlet(n.social < 0.28, 'm_lonely', 'Feeling Lonely', 'Sad', 2, 'Low Social');
+    setPassiveMoodlet(n.fun < 0.28, 'm_bored', 'Bored & Restless', 'Tense', 2, 'Low Fun');
+    setPassiveMoodlet(state.musicMode !== 'off' || s.hearing.rhythm > 0.45, 'm_groove', hasTrait('Music Lover') ? 'In the Groove!' : 'Vibing to Music', hasTrait('Music Lover') ? 'Inspired' : 'Playful', hasTrait('Music Lover') ? 3 : 2, 'Music');
+    setPassiveMoodlet(hasTrait('Cheerful') && state.affect.fear < 0.3, 'm_cheerful', 'Cheerful Spirit', 'Happy', 1, 'Cheerful Trait');
+
+    for (let i = sim.moodlets.length - 1; i >= 0; i--) {
+      if (!sim.moodlets[i].passive) {
+        sim.moodlets[i].remaining -= dt;
+        if (sim.moodlets[i].remaining <= 0) sim.moodlets.splice(i, 1);
+      }
+    }
+
+    // Relationship, Plumbob Health & Happiness controlled by all 6 Motives + Master Brain
     const bondDelta = (s.touch.stroke * 0.014 + s.hearing.voiceRec * 0.008 + (spRecent ? 0.008 : 0) - s.touch.impact * 0.022 - s.hearing.spike * 0.012) * dt;
     state.affect.relationship = Math.max(0.05, Math.min(1, state.affect.relationship + bondDelta));
-    const avgNeeds = (state.needs.energy + state.needs.rest + state.needs.affection + state.needs.fun) / 4;
-    const happyTarget = state.affect.morale * 0.24 + avgNeeds * 0.30 + state.affect.relationship * 0.16 + (1 - state.affect.fear) * 0.14 + state.masterMoodValence * 0.16;
-    state.affect.happiness = Math.max(0.05, Math.min(1, state.affect.happiness + (happyTarget - state.affect.happiness) * 0.50 * dt));
+    const avgNeeds = (n.hunger + n.bladder + n.energy + n.social + n.hygiene + n.fun) / 6;
+    const minNeed = Math.min(n.hunger, n.bladder, n.energy, n.social, n.hygiene, n.fun);
+    sim.plumbobScore = avgNeeds * 0.65 + minNeed * 0.35;
+    const happyTarget = state.affect.morale * 0.20 + avgNeeds * 0.38 + state.affect.relationship * 0.14 + (1 - state.affect.fear) * 0.14 + state.masterMoodValence * 0.14;
+    state.affect.happiness = Math.max(0.05, Math.min(1, state.affect.happiness + (happyTarget - state.affect.happiness) * 0.55 * dt));
     state.affect.mood = computeMood();
     s.touch.tiltSpeed *= Math.pow(0.2, dt);
 
@@ -3809,14 +4846,14 @@
       (c) => `My brain has processed ${reasoningNet.updates} reasoning updates and ${convoNet.updates} language updates so far.`
     ],
     Care: [
-      (c) => `My needs right now are Energy ${c.nE} percent, Rest ${c.nR} percent, Affection ${c.nA} percent, and Fun ${c.nF} percent.`,
-      (c) => c.nE < 40 || c.nR < 40
-        ? `I'm running a little low—Energy is ${c.nE} percent and Rest is ${c.nR} percent. A quick Feed Energy or Rest Nap would feel great!`
-        : `I'm well cared for! Energy is ${c.nE} percent, Rest is ${c.nR} percent, and Affection is ${c.nA} percent.`,
-      (c) => `Checking my needs: Energy ${c.nE} percent, Rest ${c.nR} percent, Affection ${c.nA} percent, Fun ${c.nF} percent.`,
-      (c) => `Talking with you boosts my Affection, which is now at ${c.nA} percent. My Energy is ${c.nE} percent.`,
-      (c) => `I feel ${c.mood.toLowerCase()} with ${c.nE} percent energy and ${c.nR} percent rest.`,
-      (c) => `If my energy or rest ever dips, tap Feed Energy or Rest Nap and watch my mood brighten!`
+      (c) => `My Sim needs right now: Hunger ${c.nHu} percent, Bladder ${c.nBl} percent, Energy ${c.nE} percent, Social ${c.nA} percent, Hygiene ${c.nHy} percent, and Fun ${c.nF} percent.`,
+      (c) => (c.nHu < 40 || c.nBl < 40 || c.nHy < 40 || c.nE < 40)
+        ? `I need a little care—Hunger ${c.nHu}%, Bladder ${c.nBl}%, Hygiene ${c.nHy}%, and Energy ${c.nE}%. Tap the care icons around me!`
+        : `All six of my Sim motives are thriving! Hunger ${c.nHu}%, Hygiene ${c.nHy}%, Social ${c.nA}%, and Fun ${c.nF}%.`,
+      (c) => `Checking my Sim panel: Emotion is ${c.mood}, currently ${state.sim.currentAction ? state.sim.currentAction.label.toLowerCase() : 'relaxing'}, with §${state.sim.simoleons} points!`,
+      (c) => `Talking with you boosts my Social need (${c.nA}%) and Charisma skill (Level ${state.sim.skills.charisma.level}).`,
+      (c) => `I feel ${c.mood.toLowerCase()} with ${state.sim.moodlets.length} active moodlets and traits ${state.sim.traits.join(', ')}.`,
+      (c) => `If any of my 6 motives dip low, my Plumbob shifts yellow or red so you can spot what I need right away!`
     ],
     PlayMusic: [
       (c) => `I love music! Right now I hear ${c.audioRec.label} at ${c.audioRec.conf} percent confidence, and my Fun need is ${c.nF} percent.`,
@@ -3976,8 +5013,11 @@
       topPat,
       nE: Math.round(n.energy * 100),
       nR: Math.round(n.rest * 100),
-      nA: Math.round(n.affection * 100),
-      nF: Math.round(n.fun * 100)
+      nA: Math.round(n.social * 100),
+      nF: Math.round(n.fun * 100),
+      nHu: Math.round(n.hunger * 100),
+      nBl: Math.round(n.bladder * 100),
+      nHy: Math.round(n.hygiene * 100)
     };
 
     let reply = pickResponse(intentClass, ctx);
@@ -4018,7 +5058,12 @@
     state.affect.morale = Math.min(1, state.affect.morale + 0.03);
     state.affect.relationship = Math.min(1, state.affect.relationship + 0.03);
     state.affect.happiness = Math.min(1, state.affect.happiness + 0.03);
-    state.needs.affection = Math.min(1, state.needs.affection + 0.10);
+    state.needs.social = Math.min(1, state.needs.social + 0.14);
+    state.needs.affection = state.needs.social;
+    addMoodlet('warm_chat', 'Pleasant Conversation', 'Happy', 2, 70, 'Chatting with you');
+    gainSkillXp('charisma', 12);
+    checkWhimCompletion('chat');
+    startSimAction({ id: 'user_chat', label: 'Chatting with you', icon: '💬', duration: 5, source: 'Social', needKey: 'social' });
     reinforceHabit('convo_greet', 0.07);
     trainReasoningEvent('Converse', 1.0);
     state.lastConvoTime = state.ageSeconds;
@@ -4074,7 +5119,18 @@
       return;
     }
 
-    if (state.intent === 'Guard' || state.affect.fear > 0.55) {
+    const curActId = state.sim.currentAction ? state.sim.currentAction.id : '';
+    if (state.needs.bladder < 0.24 || curActId === 'auto_squirm') {
+      // Sims-style uncomfortable bladder squirm!
+      b.targetX = cx + Math.sin(performance.now() * 0.018) * 14 + tiltOffsetX * 0.4;
+      b.targetY = cy + Math.cos(performance.now() * 0.022) * 6 + tiltOffsetY * 0.4;
+    } else if (curActId === 'auto_hum' || curActId === 'user_dance' || state.sim.dominantEmotion === 'Playful') {
+      b.targetX = cx + Math.sin(state.autonomousWanderAngle * 1.6) * Math.min(72, w * 0.17) + tiltOffsetX;
+      b.targetY = cy - Math.abs(Math.sin(state.autonomousWanderAngle * 3.0)) * 26 + tiltOffsetY;
+    } else if (curActId === 'auto_stretch' || curActId === 'user_yoga') {
+      b.targetX = cx + tiltOffsetX * 0.4;
+      b.targetY = cy - Math.sin(performance.now() * 0.0028) * 18 + tiltOffsetY * 0.4;
+    } else if (state.intent === 'Guard' || state.affect.fear > 0.55) {
       const trembleX = Math.sin(performance.now() * 0.035) * (state.affect.fear * 6);
       b.targetX = cx + trembleX + tiltOffsetX * 0.5;
       b.targetY = cy + 12 + tiltOffsetY * 0.5;
@@ -4090,18 +5146,29 @@
     }
   }
 
+  const arenaMotes = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 0.173 + 0.08) % 1,
+    y: (i * 0.271 + 0.12) % 1,
+    r: 1.4 + (i % 3) * 0.9,
+    sp: 0.00025 + (i % 4) * 0.00012,
+    ph: i * 1.3
+  }));
+
   function drawBlob(time, dt) {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
-    updateAutonomousTarget(dt, w, h);
+    const safeCenterY = h * 0.44;
+    updateAutonomousTarget(dt, w, h * 0.86);
 
     const b = state.blob;
-    const baseR = Math.min(w, h) * 0.235;
+    const availW = Math.max(180, w - 132);
+    const availH = Math.max(200, h - 165);
+    const baseR = Math.max(76, Math.min(168, Math.min(availW, availH) * 0.42));
     const breathSpeed = b.isSleeping ? 0.0014 : state.affect.fear > 0.5 ? 0.005 : 0.0028;
-    const breath = Math.sin(time * breathSpeed) * (b.isSleeping ? 5 : 4) + (b.isSleeping ? 0 : state.sensors.hearing.beatPhase * 7);
-    const r = baseR + breath - state.affect.fear * 8;
+    const breath = Math.sin(time * breathSpeed) * (b.isSleeping ? 6 : 5) + (b.isSleeping ? 0 : state.sensors.hearing.beatPhase * 9);
+    const r = baseR + breath - state.affect.fear * 9;
 
     const tiltForceX = b.isSleeping ? 0 : state.sensors.touch.tiltX * 1.8;
     const tiltForceY = b.isSleeping ? 0 : state.sensors.touch.tiltY * 1.5;
@@ -4114,7 +5181,11 @@
     b.x += b.vx;
     b.y += b.vy;
 
-    const minX = r + 12, maxX = w - r - 12, minY = r + 16, maxY = h - r - 24;
+    const sideMargin = w > 360 ? 68 : 54;
+    const minX = Math.min(w * 0.42, r + sideMargin);
+    const maxX = Math.max(w * 0.58, w - r - sideMargin);
+    const minY = Math.min(safeCenterY, r + 18);
+    const maxY = Math.max(safeCenterY, h - r - 122);
     const speed = Math.hypot(b.vx, b.vy);
     let bounced = false;
     if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx) * 0.62; bounced = true; deformMembraneAt(b.x - r, b.y, Math.min(18, speed * 2)); }
@@ -4130,26 +5201,26 @@
       }
     }
 
-    const drawY = b.y - b.danceBounce * 11;
+    const drawY = b.y - b.danceBounce * 14;
     b.squish *= 0.88;
     if (b.isSleeping && Math.random() < 0.015) {
       spawnParticles(b.x + r * 0.45, drawY - r * 0.65, '#7dd3fc', 1, '💤');
     }
 
-    const mNow = state.affect.mood;
-    const targetHue = mNow === 'Sleeping' ? 222 :
-                      state.affect.fear > 0.48 || mNow === 'Startled' ? 348 :
-                      mNow === 'Anxious' ? 18 :
-                      mNow === 'Inspired' ? 168 :
-                      mNow === 'Nostalgic' || mNow === 'Reflective' ? 272 :
-                      mNow === 'Affectionate' ? 318 :
-                      mNow === 'Serene' ? 198 :
-                      mNow === 'Tired' ? 225 :
-                      mNow === 'Hungry' ? 42 :
-                      state.intent === 'Savor' ? 38 :
-                      state.intent === 'Seek Comfort' ? 235 :
-                      state.intent === 'Converse' ? 195 :
-                      state.intent === 'Play' ? 155 : 176;
+    const domEmo = state.sim.dominantEmotion || 'Happy';
+    const targetHue = b.isSleeping ? 222 :
+                      state.affect.fear > 0.52 || domEmo === 'Tense' ? 14 :
+                      domEmo === 'Uncomfortable' ? 28 :
+                      domEmo === 'Embarrassed' ? 344 :
+                      domEmo === 'Sad' ? 222 :
+                      domEmo === 'Sleepy' || domEmo === 'Dazed' ? 245 :
+                      domEmo === 'Playful' ? 286 :
+                      domEmo === 'Flirty' ? 324 :
+                      domEmo === 'Inspired' ? 174 :
+                      domEmo === 'Energized' ? 148 :
+                      domEmo === 'Confident' ? 196 :
+                      domEmo === 'Focused' ? 256 :
+                      domEmo === 'Happy' ? 162 : 178;
     b.hue += (targetHue - b.hue) * 0.05;
 
     const dot = document.getElementById('statusDot');
@@ -4158,12 +5229,37 @@
       dot.style.boxShadow = `0 0 12px hsla(${b.hue}, 82%, 66%, 0.6)`;
     }
 
-    const aura = ctx.createRadialGradient(b.x, drawY, r * 0.4, b.x, drawY, r * 1.95);
-    aura.addColorStop(0, `hsla(${b.hue}, 78%, 62%, 0.28)`);
+    // Subtle ambient game arena motes
+    for (const m of arenaMotes) {
+      const mx = ((m.x + Math.sin(time * m.sp + m.ph) * 0.04 + 1) % 1) * w;
+      const my = ((m.y - (time * m.sp * 0.35) + 100) % 1) * h;
+      const alpha = 0.08 + 0.12 * (0.5 + 0.5 * Math.sin(time * 0.002 + m.ph));
+      ctx.fillStyle = `hsla(${b.hue}, 78%, 74%, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft game stage floor shadow & subtle ring beneath big blob
+    const shadowY = b.y + r * 0.96;
+    const shadowScale = Math.max(0.72, 1 - b.danceBounce * 0.18);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(b.x, shadowY, r * 0.78 * shadowScale, r * 0.17 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = `hsla(${b.hue}, 76%, 68%, 0.14)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(b.x, shadowY, r * 1.04, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const aura = ctx.createRadialGradient(b.x, drawY, r * 0.35, b.x, drawY, r * 1.9);
+    aura.addColorStop(0, `hsla(${b.hue}, 78%, 62%, 0.30)`);
     aura.addColorStop(1, `hsla(${b.hue}, 78%, 50%, 0)`);
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(b.x, drawY, r * 1.95, 0, Math.PI * 2);
+    ctx.arc(b.x, drawY, r * 1.9, 0, Math.PI * 2);
     ctx.fill();
 
     const pts = [];
@@ -4229,14 +5325,15 @@
       ctx.beginPath(); ctx.arc(cn.x, cn.y, 2.0 + cn.act * 1.8, 0, Math.PI * 2); ctx.fill();
     });
 
-    const mood = state.affect.mood || 'Content';
-    const isScared = mood === 'Startled' || mood === 'Anxious' || state.affect.fear > 0.45;
-    const isTired = mood === 'Tired' || state.needs.rest < 0.30;
-    const isSad = mood === 'Lonely' || mood === 'Hungry' || state.affect.happiness < 0.35;
-    const isJoy = mood === 'Joyful' || mood === 'Playful' || mood === 'Inspired';
-    const isLove = mood === 'Affectionate';
-    const isThoughtful = mood === 'Reflective' || mood === 'Nostalgic';
-    const isAlert = mood === 'Alert' || mood === 'Curious';
+    const mood = state.affect.mood || 'Happy';
+    const simEmo = state.sim.dominantEmotion || 'Happy';
+    const isScared = mood === 'Startled' || simEmo === 'Tense' || state.affect.fear > 0.48;
+    const isTired = simEmo === 'Sleepy' || simEmo === 'Dazed' || state.needs.energy < 0.26;
+    const isSad = simEmo === 'Sad' || simEmo === 'Uncomfortable' || state.needs.hunger < 0.24 || state.needs.bladder < 0.24 || state.affect.happiness < 0.35;
+    const isJoy = simEmo === 'Playful' || simEmo === 'Inspired' || simEmo === 'Energized' || simEmo === 'Confident' || simEmo === 'Happy';
+    const isLove = simEmo === 'Flirty' || simEmo === 'Embarrassed';
+    const isThoughtful = simEmo === 'Focused' || simEmo === 'Fine';
+    const isAlert = state.sensors.sight.motion > 0.32 || state.sensors.sight.faceDetected;
 
     if (Math.random() < (isTired ? 0.018 : 0.008)) b.blink = 1;
     b.blink *= 0.82;
@@ -4247,9 +5344,9 @@
     const eyeXOffset = b.lookX * 8;
     const eyeR = Math.max(5.5, r * (isScared ? 0.135 : 0.12));
 
-    // Rosy cheek blush for Joyful, Playful, or Affectionate emotions
+    // Rosy cheek blush for Joyful, Playful, Flirty, or Embarrassed emotions
     if (isJoy || isLove || state.affect.happiness > 0.68) {
-      const blushAlpha = isLove ? 0.42 : 0.26;
+      const blushAlpha = simEmo === 'Embarrassed' ? 0.56 : isLove ? 0.42 : 0.26;
       [-1, 1].forEach(side => {
         ctx.fillStyle = `rgba(251, 113, 133, ${blushAlpha})`;
         ctx.beginPath();
@@ -4367,6 +5464,61 @@
       ctx.moveTo(mx - 10, mouthY);
       ctx.quadraticCurveTo(mx, mouthY + smile, mx + 10, mouthY);
       ctx.stroke();
+    }
+
+    // ===== SIMS 4 VISUAL CUES: STINK FUMES, SOAP BUBBLES, PLUMBOB & THOUGHT ICON =====
+    // 1. Wavy green stink fumes when Hygiene < 35%
+    if (state.needs.hygiene < 0.35 && !b.isSleeping) {
+      const stinkAlpha = Math.min(0.65, (0.35 - state.needs.hygiene) * 2.1);
+      ctx.save();
+      ctx.strokeStyle = `rgba(132, 204, 22, ${stinkAlpha})`;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      for (let sIdx = -1; sIdx <= 1; sIdx++) {
+        const sx = b.x + sIdx * (r * 0.42);
+        const syBase = drawY - r * 0.55;
+        ctx.beginPath();
+        for (let k = 0; k <= 16; k++) {
+          const tStep = k / 16;
+          const wy = syBase - tStep * 42 - ((time * 0.02 + sIdx * 12) % 14);
+          const wx = sx + Math.sin(tStep * 7 + time * 0.006 + sIdx) * 6;
+          if (k === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Iridescent soap bubbles when recently washed
+    if (state.sim.cleanSparkleTimer > 0 && Math.random() < 0.22) {
+      spawnParticles(b.x + (Math.random() - 0.5) * r * 1.4, drawY + (Math.random() - 0.5) * r, '#7dd3fc', 1, '🫧');
+    }
+
+    // 3. Floating Sims Action / Urgent Need Thought Bubble beside Lumi
+    let iconCue = state.sim.currentAction ? state.sim.currentAction.icon : null;
+    let isUrgentCue = false;
+    if (!b.isSleeping) {
+      if (state.needs.bladder < 0.24) { iconCue = '🚽'; isUrgentCue = true; }
+      else if (state.needs.hunger < 0.24) { iconCue = '🍔'; isUrgentCue = true; }
+      else if (state.needs.hygiene < 0.25) { iconCue = '🚿'; isUrgentCue = true; }
+      else if (state.needs.energy < 0.22) { iconCue = '💤'; isUrgentCue = true; }
+    }
+    if (iconCue) {
+      const bx = Math.min(w - 72, b.x + r * 0.78);
+      const by = Math.max(34, drawY - r * 0.85 + Math.cos(time * 0.003) * 3);
+      ctx.save();
+      ctx.fillStyle = isUrgentCue ? 'rgba(66, 18, 30, 0.88)' : 'rgba(18, 25, 38, 0.82)';
+      ctx.strokeStyle = isUrgentCue ? 'rgba(251, 113, 133, 0.8)' : 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(iconCue, bx, by + 1);
+      ctx.restore();
     }
 
     for (let i = state.particles.length - 1; i >= 0; i--) {
@@ -4583,6 +5735,14 @@
     const audioRec = recognizeAudio();
     document.getElementById('stagePill').textContent = stage.name;
     document.getElementById('stageDetailBadge').textContent = `Stage: ${stage.name}`;
+    const lvl = Math.floor((state.experiences || 0) / 12) + 1;
+    const xpPct = Math.max(8, Math.round((((state.experiences || 0) % 12) / 12) * 100));
+    const hudLvlEl = document.getElementById('hudLevel');
+    if (hudLvlEl) hudLvlEl.textContent = `LV. ${lvl}`;
+    const hudXpEl = document.getElementById('hudXpBar');
+    if (hudXpEl) hudXpEl.style.width = `${xpPct}%`;
+    const hudSimEl = document.getElementById('hudSimoleons');
+    if (hudSimEl) hudSimEl.textContent = `§${state.sim.simoleons}`;
     document.getElementById('hudIntent').textContent = state.intent;
     document.getElementById('hudAudioClass').textContent = audioRec.label;
     document.getElementById('hudAge').textContent = `${Math.floor(state.ageSeconds)}s`;
@@ -4590,6 +5750,113 @@
     document.getElementById('hudSurprise').textContent = `${Math.round(state.surpriseLevel * 100)}%`;
     document.getElementById('intentBadge').textContent = state.intent;
     document.getElementById('experienceCount').textContent = `${state.experiences} experiences`;
+
+    // Sims 4 Clock + Active Action + 6 Motive Bars in Arena HUD
+    const clk = getSimClockInfo();
+    const hudClk = document.getElementById('hudSimClock');
+    if (hudClk) hudClk.textContent = clk.text;
+    const simClkDet = document.getElementById('simClockDetail');
+    if (simClkDet) simClkDet.textContent = `${clk.text} (${clk.phase})`;
+    const simPtsDet = document.getElementById('simPointsDetail');
+    if (simPtsDet) simPtsDet.textContent = `§${state.sim.simoleons}`;
+
+    const act = state.sim.currentAction;
+    const actPct = act ? Math.min(100, Math.round((act.elapsed / Math.max(0.1, act.duration)) * 100)) : 0;
+    const hudAct = document.getElementById('hudSimAction');
+    if (hudAct) hudAct.textContent = act ? act.label : 'Free & Idle';
+    const hudActProg = document.getElementById('hudActionProg');
+    if (hudActProg) hudActProg.style.width = `${actPct}%`;
+    const simActText = document.getElementById('simActionText');
+    if (simActText) simActText.textContent = act ? `${act.icon} ${act.label} (${act.source})` : 'Waiting for next impulse';
+    const simActPct = document.getElementById('simActionPct');
+    if (simActPct) simActPct.textContent = `${actPct}%`;
+    const simActBar = document.getElementById('simActionBar');
+    if (simActBar) simActBar.style.width = `${actPct}%`;
+
+    const motiveColor = (v) => v > 0.62 ? '#34d399' : v > 0.40 ? '#a3e635' : v > 0.24 ? '#fbbf24' : '#fb7185';
+    const motives = [
+      ['Hunger', state.needs.hunger, 'motiveHunger', 'valHunger', 'barHunger'],
+      ['Bladder', state.needs.bladder, 'motiveBladder', 'valBladder', 'barBladder'],
+      ['Energy', state.needs.energy, 'motiveEnergy', 'valEnergy', 'barEnergy'],
+      ['Social', state.needs.social, 'motiveSocial', 'valSocial', 'barSocial'],
+      ['Hygiene', state.needs.hygiene, 'motiveHygiene', 'valHygiene', 'barHygiene'],
+      ['Fun', state.needs.fun, 'motiveFun', 'valFun', 'barFun']
+    ];
+    for (const [, val, wrapId, valId, barId] of motives) {
+      const pct = Math.round(val * 100);
+      const wrapEl = document.getElementById(wrapId);
+      const vEl = document.getElementById(valId);
+      const bEl = document.getElementById(barId);
+      if (vEl) vEl.textContent = `${pct}%`;
+      if (bEl) { bEl.style.width = `${pct}%`; bEl.style.background = motiveColor(val); }
+      if (wrapEl) wrapEl.classList.toggle('critical', val <= 0.24);
+    }
+
+    // Active Moodlets strip in Arena + full list in Sim tab
+    const emoClass = (emo) => {
+      if (['Uncomfortable', 'Embarrassed', 'Tense', 'Sad'].includes(emo)) return 'emo-neg';
+      if (['Sleepy', 'Dazed'].includes(emo)) return 'emo-warn';
+      if (['Playful', 'Flirty'].includes(emo)) return 'emo-play';
+      if (['Energized', 'Confident', 'Focused'].includes(emo)) return 'emo-energy';
+      return 'emo-pos';
+    };
+    const arenaM = document.getElementById('arenaMoodlets');
+    if (arenaM) {
+      const topM = state.sim.moodlets.slice(0, 3);
+      arenaM.innerHTML = topM.map(m =>
+        `<button type="button" class="moodlet-btn ${emoClass(m.emotion)}" data-open-sim="1" title="${m.source}: ${m.emotion} +${m.weight}">` +
+        `<span>${m.title}</span><span class="m-wt">${m.emotion} +${m.weight}</span></button>`
+      ).join('');
+    }
+    const mCountEl = document.getElementById('simMoodletCount');
+    if (mCountEl) mCountEl.textContent = `${state.sim.moodlets.length} active`;
+    const mListEl = document.getElementById('simMoodletsList');
+    if (mListEl) {
+      mListEl.innerHTML = state.sim.moodlets.length === 0
+        ? '<div style="font-size:0.76rem; color:var(--muted);">Feeling neutral and calm.</div>'
+        : state.sim.moodlets.map(m => {
+            const tLabel = m.passive ? 'Active need' : `${Math.ceil(m.remaining)}s left`;
+            return `<div class="sim-moodlet-item"><div><strong style="color:var(--text);">${m.title}</strong><div style="font-size:0.68rem; color:var(--muted);">${m.source} &middot; ${tLabel}</div></div><span class="mono" style="font-size:0.72rem; color:var(--teal);">${m.emotion} +${m.weight}</span></div>`;
+          }).join('');
+    }
+
+    const traitsEl = document.getElementById('simTraitsList');
+    if (traitsEl) {
+      traitsEl.innerHTML = 'Traits: ' + state.sim.traits.map(tr => `<strong>${tr}</strong>`).join(' &middot; ');
+    }
+
+    const whimsEl = document.getElementById('simWhimsList');
+    if (whimsEl) {
+      whimsEl.innerHTML = state.sim.whims.map(w => `
+        <button type="button" class="sim-whim-card" data-whim-key="${w.key}">
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--text);">${w.title}</div>
+            <div style="font-size:0.69rem; color:var(--muted);">${w.hint}</div>
+          </div>
+          <span class="mono" style="font-size:0.72rem; color:var(--emerald); flex-shrink:0;">+§${w.reward}</span>
+        </button>
+      `).join('');
+    }
+
+    const skillsEl = document.getElementById('simSkillsList');
+    if (skillsEl) {
+      const skillRows = [
+        ['Charisma', state.sim.skills.charisma, 'var(--rose)'],
+        ['Music & Dance', state.sim.skills.music, 'var(--sky)'],
+        ['Logic & Focus', state.sim.skills.logic, 'var(--indigo)'],
+        ['Wellness', state.sim.skills.wellness, 'var(--emerald)']
+      ];
+      skillsEl.innerHTML = skillRows.map(([lbl, sk, col]) => {
+        const req = 60 + sk.level * 35;
+        const pct = sk.level >= 10 ? 100 : Math.min(100, Math.round((sk.xp / req) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><strong>${lbl}</strong><span class="mono">Lv.${sk.level} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
 
     const mPct = Math.round(state.affect.morale * 100);
     const tPct = Math.round(state.affect.trust * 100);
@@ -4844,19 +6111,22 @@
 
     const needsEl = document.getElementById('needsList');
     if (needsEl) {
+      const mCol = (v) => v > 0.62 ? '#34d399' : v > 0.40 ? '#a3e635' : v > 0.24 ? '#fbbf24' : '#fb7185';
       const needsMeta = [
-        ['Energy', state.needs.energy, 'var(--emerald)'],
-        ['Rest', state.needs.rest, 'var(--sky)'],
-        ['Affection', state.needs.affection, 'var(--indigo)'],
-        ['Fun', state.needs.fun, 'var(--amber)']
+        ['Hunger', state.needs.hunger],
+        ['Bladder', state.needs.bladder],
+        ['Energy', state.needs.energy],
+        ['Social', state.needs.social],
+        ['Hygiene', state.needs.hygiene],
+        ['Fun', state.needs.fun]
       ];
       const lowNeed = needsMeta.find(([, v]) => v < 0.35);
       const nb = document.getElementById('needsStatusBadge');
-      if (nb) nb.textContent = lowNeed ? `Needs ${lowNeed[0]}` : 'Balanced';
-      needsEl.innerHTML = needsMeta.map(([lbl, val, col]) => `
+      if (nb) nb.textContent = lowNeed ? `Needs ${lowNeed[0]}` : 'Thriving';
+      needsEl.innerHTML = needsMeta.map(([lbl, val]) => `
         <div class="bar-row">
-          <div class="bar-label"><strong>${lbl}</strong><span>${Math.round(val * 100)}%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(val * 100)}%; background:${col};"></div></div>
+          <div class="bar-label"><strong>${lbl}</strong><span class="mono">${Math.round(val * 100)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(val * 100)}%; background:${mCol(val)};"></div></div>
         </div>
       `).join('');
     }
@@ -4918,6 +6188,17 @@
         convoHistory: state.convoHistory,
         affect: state.affect,
         needs: state.needs,
+        sim: {
+          simoleons: state.sim.simoleons,
+          day: state.sim.day,
+          timeOfDay: state.sim.timeOfDay,
+          autonomyEnabled: state.sim.autonomyEnabled,
+          traits: state.sim.traits,
+          moodlets: state.sim.moodlets.filter(m => !m.passive).slice(0, 8),
+          skills: state.sim.skills,
+          whims: state.sim.whims,
+          dominantEmotion: state.sim.dominantEmotion
+        },
         habits: state.habits,
         sensory: Object.fromEntries(Object.entries(sensoryNets).map(([k, n]) => [k, n.exportState()])),
         master: masterNet.exportState(),
@@ -5157,6 +6438,12 @@
 
   document.getElementById('btnMusicBeat').addEventListener('click', () => {
     startMusic(state.musicMode === 'beat' ? 'off' : 'beat');
+    if (state.musicMode === 'beat') {
+      state.needs.fun = Math.min(1, state.needs.fun + 0.14);
+      gainSkillXp('music', 10);
+      checkWhimCompletion('music');
+      startSimAction({ id: 'user_dance', label: 'Dancing to the beat', icon: '🎵', duration: 8, source: 'Fun', needKey: 'fun' });
+    }
     reinforceHabit('sound_orient', 0.06);
     trainReasoningEvent('Play', 1.2);
     recordEventMemory('Music', 'Toggled Music Beat', 2500);
@@ -5164,6 +6451,12 @@
 
   document.getElementById('btnMusicMelody').addEventListener('click', () => {
     startMusic(state.musicMode === 'melody' ? 'off' : 'melody');
+    if (state.musicMode === 'melody') {
+      state.needs.fun = Math.min(1, state.needs.fun + 0.12);
+      addMoodlet('soft_melody', 'Soothing Melody', 'Inspired', 2, 65, 'Soft Melody');
+      gainSkillXp('music', 8);
+      checkWhimCompletion('music');
+    }
     reinforceHabit('sound_orient', 0.06);
     trainReasoningEvent('Play', 1.1);
     recordEventMemory('Music', 'Toggled Soft Melody', 2500);
@@ -5175,6 +6468,8 @@
     state.sensors.hearing.tonality = 0.88;
     state.sensors.hearing.rhythm = 0.6;
     state.affect.morale = Math.min(1, state.affect.morale + 0.04);
+    state.needs.fun = Math.min(1, state.needs.fun + 0.08);
+    gainSkillXp('music', 6);
     playTone(660, 0.18);
     spawnParticles(state.blob.x, state.blob.y, '#38bdf8', 6, '♪');
     recordEventMemory('Sound', 'Heard Chime', 2000);
@@ -5186,6 +6481,7 @@
     state.sensors.hearing.tonality = 0.18;
     state.affect.fear = Math.min(1, state.affect.fear + 0.22);
     state.affect.trust = Math.max(0.05, state.affect.trust - 0.08);
+    addMoodlet('startled_jolt', 'Startled Jolt', 'Tense', 2, 40, 'Sudden Noise');
     vibratePhone([25, 25]);
     trainReasoningEvent('Guard', 1.25);
     playTone(150, 0.09, 'sawtooth', 0.05);
@@ -5196,6 +6492,7 @@
   document.getElementById('btnFlashLight').addEventListener('click', () => {
     state.sensors.sight.bright = 0.95;
     state.sensors.sight.motion = 0.8;
+    gainSkillXp('logic', 8);
     reinforceHabit('light_track', 0.05);
     trainReasoningEvent('Explore', 1.0);
     spawnParticles(state.blob.x, state.blob.y, '#5eead4', 8);
@@ -5203,6 +6500,7 @@
   });
 
   document.getElementById('btnGentlePet').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
     state.sensors.touch.stroke = 0.92;
     state.sensors.touch.pressure = 0.55;
     state.affect.trust = Math.min(1, state.affect.trust + 0.10);
@@ -5210,15 +6508,20 @@
     state.affect.fear = Math.max(0.02, state.affect.fear - 0.14);
     state.affect.relationship = Math.min(1, state.affect.relationship + 0.04);
     state.affect.happiness = Math.min(1, state.affect.happiness + 0.09);
-    state.needs.affection = Math.min(1, state.needs.affection + 0.18);
+    state.needs.social = Math.min(1, state.needs.social + 0.22);
+    state.needs.affection = state.needs.social;
+    addMoodlet('gentle_love', 'Cradled & Loved', 'Flirty', 2, 65, 'Gentle Pet');
+    gainSkillXp('charisma', 8);
+    checkWhimCompletion('pet');
+    startSimAction({ id: 'user_pet', label: 'Purring from gentle pets', icon: '💗', duration: 4, source: 'Social', needKey: 'social' });
     reinforceHabit('gentle_purr', 0.07);
     reinforceHabit('fear_recover', 0.05);
     trainReasoningEvent('Seek Comfort', 1.2);
     deformMembraneAt(state.blob.x, state.blob.y - 20, 8);
     vibratePhone(14);
-    spawnParticles(state.blob.x, state.blob.y, '#818cf8', 10);
+    spawnParticles(state.blob.x, state.blob.y, '#818cf8', 10, '♥');
     playTone(420, 0.14);
-    registerHelper('Affection & Comfort');
+    registerHelper('Social & Comfort');
     recordEventMemory('Pet', 'Gentle Pet stimulus', 2000);
   });
 
@@ -5230,6 +6533,7 @@
     state.affect.morale = Math.max(0.05, state.affect.morale - 0.08);
     state.affect.relationship = Math.max(0.05, state.affect.relationship - 0.04);
     state.affect.happiness = Math.max(0.05, state.affect.happiness - 0.12);
+    addMoodlet('poked_tense', 'Poked & Grumpy', 'Tense', 2, 45, 'Startle Tap');
     state.blob.squish = 0.9;
     deformMembraneAt(state.blob.x - 25, state.blob.y, 16);
     vibratePhone([30, 30, 30]);
@@ -5259,7 +6563,8 @@
     state.blob.vx += dirX * 18;
     state.blob.vy += dirY * 14;
     state.blob.squish = 0.75;
-    state.needs.fun = Math.min(1, state.needs.fun + 0.08);
+    state.needs.fun = Math.min(1, state.needs.fun + 0.12);
+    if (hasTrait('Goofball')) addMoodlet('goofy_shake', 'Silly Tumble', 'Playful', 2, 50, 'Goofball Trait');
     vibratePhone([20, 25, 20]);
     spawnParticles(state.blob.x, state.blob.y, '#38bdf8', 8);
     recordEventMemory('TiltShake', 'Simulated tilt-shake impulse', 2000);
@@ -5272,16 +6577,167 @@
   });
 
   document.getElementById('btnFeedEnergy').addEventListener('click', () => {
-    state.needs.energy = Math.min(1, state.needs.energy + 0.28);
-    state.affect.happiness = Math.min(1, state.affect.happiness + 0.10);
-    state.affect.morale = Math.min(1, state.affect.morale + 0.07);
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.hunger = Math.min(1, state.needs.hunger + 0.34);
+    state.needs.energy = Math.min(1, state.needs.energy + 0.10);
+    state.needs.bladder = Math.max(0.05, state.needs.bladder - 0.06);
+    state.affect.happiness = Math.min(1, state.affect.happiness + 0.09);
+    state.affect.morale = Math.min(1, state.affect.morale + 0.06);
     state.affect.relationship = Math.min(1, state.affect.relationship + 0.03);
+    addMoodlet('well_fed', hasTrait('Foodie') ? 'Tasty Bite!' : 'Well Fed', hasTrait('Foodie') ? 'Inspired' : 'Happy', 2, 75, 'Snack Time');
+    checkWhimCompletion('feed');
+    startSimAction({ id: 'user_meal', label: 'Munching a snack', icon: '🍔', duration: 4.5, source: 'Care', needKey: 'hunger' });
     trainReasoningEvent('Savor', 1.1);
-    spawnParticles(state.blob.x, state.blob.y, '#34d399', 10);
+    spawnParticles(state.blob.x, state.blob.y, '#fbbf24', 10, '✨');
     playTone(540, 0.14);
-    registerHelper('Energy');
-    recordEventMemory('Care', 'Fed Lumi energy', 2000);
-    showToast('Energy restored! Happiness & Relationship up');
+    registerHelper('Hunger & Meal');
+    recordEventMemory('Care', 'Fed Lumi a snack', 2000);
+    showToast('Hunger restored! Well Fed moodlet active');
+  });
+
+  document.getElementById('btnWashHygiene').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.hygiene = Math.min(1, state.needs.hygiene + 0.45);
+    state.sim.cleanSparkleTimer = 4.0;
+    addMoodlet('fresh_clean', 'Fresh & Clean', hasTrait('Neat') ? 'Confident' : 'Energized', 2, 85, 'Refreshing Wash');
+    gainSkillXp('wellness', 10);
+    checkWhimCompletion('wash');
+    startSimAction({ id: 'user_wash', label: 'Taking a refreshing wash', icon: '🚿', duration: 4.5, source: 'Care', needKey: 'hygiene' });
+    spawnParticles(state.blob.x, state.blob.y, '#38bdf8', 12, '🫧');
+    playTone(620, 0.15, 'sine', 0.05);
+    registerHelper('Hygiene');
+    recordEventMemory('Care', 'Gave Lumi a refreshing wash', 2000);
+    showToast('Squeaky clean! Hygiene restored');
+  });
+
+  document.getElementById('btnBathroom').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.bladder = 1.0;
+    state.needs.hygiene = Math.max(0.05, state.needs.hygiene - 0.04);
+    state.affect.happiness = Math.min(1, state.affect.happiness + 0.06);
+    addMoodlet('relieved', 'Total Relief', 'Happy', 1, 55, 'Bathroom Break');
+    checkWhimCompletion('bathroom');
+    startSimAction({ id: 'user_relief', label: 'Taking a quick relief break', icon: '🚽', duration: 3.5, source: 'Care', needKey: 'bladder' });
+    spawnParticles(state.blob.x, state.blob.y, '#34d399', 8, '✨');
+    playTone(480, 0.12, 'triangle', 0.045);
+    registerHelper('Bladder Relief');
+    recordEventMemory('Care', 'Lumi used the bathroom', 2000);
+    showToast('Bladder 100% — feeling relieved!');
+  });
+
+  document.getElementById('btnGourmetMeal').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.hunger = 1.0;
+    state.needs.energy = Math.min(1, state.needs.energy + 0.18);
+    state.needs.fun = Math.min(1, state.needs.fun + 0.12);
+    state.needs.bladder = Math.max(0.05, state.needs.bladder - 0.10);
+    addMoodlet('gourmet_meal', 'Divine Gourmet Meal!', hasTrait('Foodie') ? 'Inspired' : 'Happy', hasTrait('Foodie') ? 3 : 2, 110, 'Gourmet Meal');
+    checkWhimCompletion('feed');
+    startSimAction({ id: 'user_meal', label: 'Savoring a gourmet meal', icon: '🍽️', duration: 6, source: 'Activity', needKey: 'hunger' });
+    spawnParticles(state.blob.x, state.blob.y, '#fbbf24', 12, '🍽️');
+    playTone(590, 0.16, 'sine', 0.05);
+    showToast('Gourmet meal served! Hunger full');
+  });
+
+  document.getElementById('btnBubbleBath').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.hygiene = 1.0;
+    state.needs.fun = Math.min(1, state.needs.fun + 0.18);
+    state.affect.fear = Math.max(0.02, state.affect.fear - 0.18);
+    state.sim.cleanSparkleTimer = 6.0;
+    addMoodlet('bubble_bliss', 'Soaked in Bubbles', 'Playful', 3, 100, 'Bubble Bath');
+    gainSkillXp('wellness', 14);
+    checkWhimCompletion('wash');
+    startSimAction({ id: 'user_bath', label: 'Soaking in a bubble bath', icon: '🛁', duration: 6.5, source: 'Activity', needKey: 'hygiene' });
+    spawnParticles(state.blob.x, state.blob.y, '#7dd3fc', 14, '🫧');
+    playTone(680, 0.16, 'sine', 0.05);
+    showToast('Bubble bath bliss! Hygiene 100% + Playful');
+  });
+
+  document.getElementById('btnTellJoke').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.social = Math.min(1, state.needs.social + 0.20);
+    state.needs.affection = state.needs.social;
+    state.needs.fun = Math.min(1, state.needs.fun + 0.24);
+    state.blob.danceBounce = 0.85;
+    addMoodlet('hilarious_joke', 'Laughing Out Loud!', 'Playful', hasTrait('Goofball') ? 3 : 2, 75, 'Shared a Joke');
+    gainSkillXp('charisma', 15);
+    checkWhimCompletion('joke');
+    startSimAction({ id: 'user_joke', label: 'Giggling at a joke', icon: '😄', duration: 4.5, source: 'Social', needKey: 'fun' });
+    spawnParticles(state.blob.x, state.blob.y, '#c084fc', 10, '😄');
+    playTone(720, 0.14, 'triangle', 0.05);
+    const jokes = [
+      "Haha! Why did the Sim stare at the juice box? Because it said Concentrate! 😄",
+      "Sul sul! That joke just made my Plumbob sparkle! ✨",
+      "Hehe! I love hanging out and trading goofy jokes with you!"
+    ];
+    addMessage('blob', jokes[Math.floor(Math.random() * jokes.length)], 'Playful · Charisma +XP');
+  });
+
+  document.getElementById('btnStretchYoga').addEventListener('click', () => {
+    if (state.blob.isSleeping) wakeUp('tap');
+    state.needs.energy = Math.min(1, state.needs.energy + 0.14);
+    state.needs.fun = Math.min(1, state.needs.fun + 0.14);
+    state.affect.fear = Math.max(0.02, state.affect.fear - 0.16);
+    addMoodlet('zen_stretch', 'Centered & Energized', hasTrait('Active') ? 'Energized' : 'Focused', 2, 85, 'Yoga Stretch');
+    gainSkillXp('wellness', 18);
+    checkWhimCompletion('yoga');
+    startSimAction({ id: 'user_yoga', label: 'Doing a mindful yoga stretch', icon: '🧘', duration: 6, source: 'Wellness', needKey: 'energy' });
+    spawnParticles(state.blob.x, state.blob.y, '#34d399', 10, '✨');
+    playTone(500, 0.18, 'sine', 0.045);
+    showToast('Mindful Yoga! Wellness +XP & Focused');
+  });
+
+  document.getElementById('btnToggleAutonomy').addEventListener('click', (e) => {
+    state.sim.autonomyEnabled = !state.sim.autonomyEnabled;
+    e.currentTarget.textContent = `Free Will: ${state.sim.autonomyEnabled ? 'On' : 'Off'}`;
+    showToast(state.sim.autonomyEnabled ? 'Sim Free Will enabled — Lumi acts autonomously' : 'Sim Free Will paused — full manual control');
+  });
+
+  document.getElementById('btnShuffleTraits').addEventListener('click', () => {
+    const shuffled = [...SIM_TRAIT_POOL].sort(() => Math.random() - 0.5);
+    state.sim.traits = shuffled.slice(0, 3).map(t => t.name);
+    addMoodlet('trait_refresh', 'New Personality Vibe', 'Inspired', 1, 50, 'Traits Updated');
+    updateUI();
+    saveState();
+    showToast(`New Traits: ${state.sim.traits.join(' · ')}`);
+  });
+
+  document.getElementById('btnRerollWhims').addEventListener('click', () => {
+    state.sim.whims = [];
+    ensureWhims();
+    updateUI();
+    showToast('Refreshed Lumi\'s Whims!');
+  });
+
+  document.getElementById('arenaMoodlets').addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-sim]')) {
+      selectDrawerTab('existence', false);
+    }
+  });
+
+  document.getElementById('simWhimsList').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-whim-key]');
+    if (!card) return;
+    const key = card.getAttribute('data-whim-key');
+    const actionMap = {
+      feed: 'btnFeedEnergy',
+      wash: 'btnWashHygiene',
+      bathroom: 'btnBathroom',
+      pet: 'btnGentlePet',
+      music: 'btnMusicBeat',
+      joke: 'btnTellJoke',
+      yoga: 'btnStretchYoga',
+      nap: 'btnRestNap'
+    };
+    if (key === 'chat') {
+      selectDrawerTab('chat', false);
+      const inp = document.getElementById('chatInput');
+      if (inp) inp.focus();
+    } else if (actionMap[key]) {
+      const targetBtn = document.getElementById(actionMap[key]);
+      if (targetBtn) targetBtn.click();
+    }
   });
 
   document.getElementById('btnNameNow').addEventListener('click', () => {
@@ -5477,15 +6933,61 @@
     toggleMic();
   });
 
+  const drawerTitles = {
+    chat: 'Talk to Lumi',
+    toys: 'Activities & Play',
+    senses: 'Sensory Networks',
+    habits: 'Master & Decision Brain',
+    existence: 'Sim Life & Memories'
+  };
+  const drawerPanel = document.getElementById('drawerPanel');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const drawerTitleEl = document.getElementById('drawerTitle');
+  let activeDrawerTab = 'chat';
+
+  function selectDrawerTab(tabKey, toggleOnMobile = false) {
+    const isMobile = window.innerWidth < 1024;
+    if (toggleOnMobile && isMobile && drawerPanel.classList.contains('open') && activeDrawerTab === tabKey) {
+      closeDrawer();
+      return;
+    }
+    activeDrawerTab = tabKey;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabKey));
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-drawer') === tabKey));
+    document.querySelectorAll('.tab-body').forEach(t => t.classList.remove('active'));
+    const targetBody = document.getElementById('tab-' + tabKey);
+    if (targetBody) targetBody.classList.add('active');
+    if (drawerTitleEl) drawerTitleEl.textContent = drawerTitles[tabKey] || 'Menu';
+    if (isMobile) {
+      drawerPanel.classList.add('open');
+      drawerBackdrop.classList.add('open');
+    }
+    setTimeout(() => updateUI(), 40);
+  }
+
+  function closeDrawer() {
+    drawerPanel.classList.remove('open');
+    drawerBackdrop.classList.remove('open');
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+  }
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-body').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.add('active');
-      updateUI();
+      selectDrawerTab(btn.getAttribute('data-tab'), false);
     });
   });
+
+  document.querySelectorAll('.dock-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectDrawerTab(btn.getAttribute('data-drawer'), true);
+    });
+  });
+
+  document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+  if (window.innerWidth < 1024) {
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+  }
 
   let fontScale = 1;
   document.getElementById('textUpBtn').addEventListener('click', () => {
